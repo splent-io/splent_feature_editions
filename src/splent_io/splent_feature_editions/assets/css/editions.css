@@ -250,15 +250,19 @@
 }
 .edition-sponsor {
     display: inline-flex; align-items: center; justify-content: center;
-    height: 72px; max-width: 200px; text-decoration: none;
+    min-height: 72px; max-width: 240px; text-decoration: none;
 }
-.edition-sponsor__logo { max-height: 100%; max-width: 100%; object-fit: contain; }
+.edition-sponsor__logo { max-height: 72px; max-width: 100%; object-fit: contain; }
 .edition-sponsor--wordmark {
-    padding: 0 1.1rem; height: auto; min-height: 44px;
-    border: 1px solid var(--brand-border, rgba(0,0,0,.12)); border-radius: var(--brand-radius, 8px);
-    background: var(--brand-surface, transparent);
+    padding: .6rem 1.15rem; min-height: 64px; max-width: 260px;
+    border: 1px solid var(--brand-border, rgba(0,0,0,.14)); border-radius: var(--brand-radius, 10px);
+    background: var(--brand-surface, #fff); text-align: center;
 }
+/* Sponsor names ride the body font, never the pixel display face, and wrap
+   inside the chip: a long name like "Creative Commons Espana / SPARC Europe"
+   must stay within its pill instead of spilling over its neighbours. */
 .edition-sponsor__name {
-    font-family: var(--brand-font-display, inherit); font-weight: 700;
-    color: var(--brand-heading, inherit); white-space: nowrap; font-size: .95rem;
+    font-family: var(--brand-font-body, system-ui, sans-serif); font-weight: 600;
+    color: var(--brand-heading, inherit); white-space: normal;
+    overflow-wrap: break-word; line-height: 1.25; font-size: .9rem;
 }
