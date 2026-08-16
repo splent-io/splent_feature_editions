@@ -104,7 +104,8 @@
 
 /* ── Edition page and the event's edition line ──────────────────────────── */
 .edition-detail {
-    max-width: 80ch;
+    max-width: 72ch;
+    margin-inline: auto;
 }
 
 .edition-detail__image {
@@ -112,6 +113,19 @@
     max-width: 100%;
     border-radius: var(--brand-radius, 12px);
     margin: 0 0 1.5rem;
+}
+
+/* Any image inside the edition's own copy is capped and centred, so an
+   inline poster or logo cannot blow out to the full column width. */
+.edition-detail .prose img {
+    display: block;
+    max-width: min(100%, 460px);
+    height: auto;
+    margin: 1.5rem auto;
+    border-radius: var(--brand-radius, 12px);
+}
+.edition-detail .prose figure {
+    margin: 1.5rem 0;
 }
 
 .edition-detail__back {
