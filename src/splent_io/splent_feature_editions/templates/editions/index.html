@@ -1,0 +1,32 @@
+{% extends "public_base.html" %}
+
+{% block title %}{{ _('Editions') }} — {{ site.name }}{% endblock %}
+
+{% block hero %}
+    {{ render_block('hero', eyebrow=_('Archive'), title=_('Editions'),
+                    subtitle=_('Every edition so far, with its programme.')) }}
+{% endblock %}
+
+{% block content %}
+<div class="container section">
+    {% if current %}
+    <h2 class="section-title">{{ _('Current edition') }}</h2>
+    <div class="edition-grid">
+        {% include "editions/_card.html" with context %}
+    </div>
+    {% endif %}
+
+    {% if past %}
+    <h2 class="section-title">{{ _('Past editions') }}</h2>
+    <div class="edition-grid">
+        {% for edition in past %}
+        {% include "editions/_card.html" with context %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not current and not past %}
+    <p class="card__text">{{ _('No editions yet.') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{# Homepage hero owned by the current edition (home.hero slot) with:
+     edition          : the current Edition
+     countdown_target : ISO local datetime or "" (finished editions get none)
+     is_over          : whether the edition has already happened
+     has_programme    : whether it has published events
+   The site name and tagline stay the product's; the edition adds the when,
+   the where, the countdown and the way in. #}
+<section class="block block-hero hero--home hero--edition">
+    <div class="container">
+        <p class="hero-eyebrow">
+            {{ edition.name }}{% if edition.starts_on %} · {{ editions.date_range(edition) }}{% endif %}{% if edition.venue %} · {{ edition.venue }}{% endif %}
+        </p>
+        <h1 class="hero-title">{{ site.name }}</h1>
+        <p class="hero-subtitle">{{ edition.summary or site.tagline }}</p>
+
+        {% if countdown_target %}
+        <div class="countdown" data-target="{{ countdown_target }}">
+            <div class="countdown__unit"><span class="countdown__num" data-d>--</span><span class="countdown__label">{{ _('days') }}</span></div>
+            <div class="countdown__unit"><span class="countdown__num" data-h>--</span><span class="countdown__label">{{ _('hours') }}</span></div>
+            <div class="countdown__unit"><span class="countdown__num" data-m>--</span><span class="countdown__label">{{ _('min') }}</span></div>
+            <div class="countdown__unit"><span class="countdown__num" data-s>--</span><span class="countdown__label">{{ _('sec') }}</span></div>
+        </div>
+        {% endif %}
+
+        <p class="hero-actions">
+            {% if edition.registration_url and not is_over %}
+            <a class="btn btn-primary" href="{{ edition.registration_url }}" target="_blank" rel="noopener">{{ _('Register') }}</a>
+            {% endif %}
+            {% if has_programme %}
+            <a class="btn {{ 'btn-ghost' if (edition.registration_url and not is_over) else 'btn-primary' }}" href="{{ url_for('events.index') }}">{{ _('See the programme') }}</a>
+            {% else %}
+            <a class="btn {{ 'btn-ghost' if (edition.registration_url and not is_over) else 'btn-primary' }}" href="{{ url_for('editions.detail', slug=edition.slug) }}">{{ _('About this edition') }}</a>
+            {% endif %}
+            {% for a in site.hero_actions %}<a class="btn {{ a.class | default('btn-ghost') }}" href="{{ a.href }}">{{ a.label }}</a>{% endfor %}
+        </p>
+    </div>
+</section>

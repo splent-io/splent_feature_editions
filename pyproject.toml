@@ -1,0 +1,82 @@
+[build-system]
+requires = ["setuptools>=80.3.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "splent_feature_editions"
+version = "0.0.1"
+readme = "README.md"
+requires-python = ">=3.13"
+
+dependencies = [
+
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+exclude = ["*.tests", "*.tests.*"]
+
+[tool.splent]
+cli_version = "1.21.1"
+
+# ── Feature Contract (auto-generated) ────────────────────────────────────────
+# Do not edit manually — re-run `splent feature:contract --write` to refresh.
+# Preserved across refreshes: description, category, tags, env,
+# requires.features_manual (dependencies invisible to static analysis)
+# and provides.routes_manual (routes built from configuration at
+# registration time, which have no literal path to find in source).
+[tool.splent.contract]
+description = "Editions of a recurring event (archive, current edition, programme by day), refining events"
+archetype = "full"
+
+[tool.splent.contract.provides]
+routes     = ["/admin/editions", "/admin/editions/<int:edition_id>/adopt", "/admin/editions/<int:edition_id>/current", "/admin/editions/<int:edition_id>/delete", "/admin/editions/<int:edition_id>/edit", "/admin/editions/<int:edition_id>/photos", "/admin/editions/<int:edition_id>/photos/<int:media_id>/detach", "/admin/editions/<int:edition_id>/photos/attach", "/admin/editions/<int:edition_id>/photos/reorder", "/admin/editions/new", "/editions", "/editions/<slug>"]
+blueprints = []
+models     = ["Edition", "EditionPhoto"]
+commands   = ["hello"]
+hooks      = ["home.hero", "home.section", "layout.authenticated_sidebar"]
+services   = ["EditionsService"]
+signals    = []
+translations = ["en", "es"]
+docker     = []
+
+[tool.splent.contract.requires]
+features = ["events", "media", "partners"]
+features_manual = ["events"]
+env_vars = ["EDITIONS_NAV_LABEL"]
+signals  = []
+
+[tool.splent.contract.extensible]
+services  = ["EditionsService"]
+templates = ["editions/admin/form.html", "editions/admin/list.html", "editions/admin/photos.html", "editions/detail.html", "editions/hooks/home_hero.html", "editions/hooks/home_section.html", "editions/index.html", "events/admin/form.html", "events/admin/list.html", "events/detail.html", "events/list.html"]
+models    = ["Edition", "EditionPhoto"]
+hooks     = ["home.hero", "home.section", "layout.authenticated_sidebar"]
+routes    = false
+
+# ── Refinement ────────────────────────────────────────────────────────────────
+# This feature layers on top of events: an edition column on Event, and the
+# public/admin events templates rendered edition-aware.
+[tool.splent.refinement]
+refines = "splent_feature_events"
+
+[tool.splent.refinement.extends]
+models = [{ target = "Event", mixin = "EventEditionMixin" }]
+
+[tool.splent.refinement.overrides]
+templates = [
+    { target = "events/list.html" },
+    { target = "events/detail.html" },
+    { target = "events/admin/list.html" },
+    { target = "events/admin/form.html" },
+]
+
+# ── Configuration ─────────────────────────────────────────────────────────────
+# What this feature reads from the environment, and what it falls back to.
+# A product overrides any of these in its own [tool.splent.config].
+[tool.splent.config]
+# Main-nav label for the archive page. Empty keeps the default "Editions".
+EDITIONS_NAV_LABEL = ""

@@ -1,0 +1,321 @@
+# Spanish translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-08-16 19:42+0000\n"
+"PO-Revision-Date: 2026-08-16 11:23+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: src/splent_io/splent_feature_editions/context.py:164
+msgid "d MMMM yyyy"
+msgstr "d 'de' MMMM 'de' yyyy"
+
+#: src/splent_io/splent_feature_editions/context.py:170
+msgid "d MMMM"
+msgstr "d 'de' MMMM"
+
+#: src/splent_io/splent_feature_editions/context.py:173
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s al %(end)s"
+
+#: src/splent_io/splent_feature_editions/context.py:181
+msgid "Date not recorded"
+msgstr "Sin fecha registrada"
+
+#: src/splent_io/splent_feature_editions/context.py:181
+msgid "Date to be announced"
+msgstr "Fecha por anunciar"
+
+#: src/splent_io/splent_feature_editions/context.py:182
+msgid "EEEE d MMMM"
+msgstr "EEEE d 'de' MMMM"
+
+#: src/splent_io/splent_feature_editions/templates/editions/_card.html:6
+msgid "Current"
+msgstr "Actual"
+
+#: src/splent_io/splent_feature_editions/templates/editions/_card.html:14
+#, python-format
+msgid "%(num)d activity"
+msgid_plural "%(num)d activities"
+msgstr[0] "%(num)d actividad"
+msgstr[1] "%(num)d actividades"
+
+#: src/splent_io/splent_feature_editions/templates/editions/_programme.html:12
+msgid "All day"
+msgstr "Todo el día"
+
+#: src/splent_io/splent_feature_editions/templates/editions/_programme.html:29
+msgid "The programme will be announced soon."
+msgstr "El programa se anunciará próximamente."
+
+#: src/splent_io/splent_feature_editions/templates/editions/_switcher.html:8
+#: src/splent_io/splent_feature_editions/templates/editions/index.html:3
+#: src/splent_io/splent_feature_editions/templates/editions/index.html:6
+msgid "Editions"
+msgstr "Ediciones"
+
+#: src/splent_io/splent_feature_editions/templates/editions/_switcher.html:9
+msgid "Edition"
+msgstr "Edición"
+
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:9
+#: src/splent_io/splent_feature_editions/templates/editions/index.html:13
+msgid "Current edition"
+msgstr "Edición actual"
+
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:9
+msgid "Past edition"
+msgstr "Edición anterior"
+
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:14
+#: src/splent_io/splent_feature_editions/templates/editions/hooks/home_hero.html:27
+msgid "Register"
+msgstr "Inscríbete"
+
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:28
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:50
+#: src/splent_io/splent_feature_editions/templates/events/list.html:15
+#: src/splent_io/splent_feature_editions/templates/events/list.html:18
+msgid "Programme"
+msgstr "Programa"
+
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:29
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:55
+msgid "Speakers"
+msgstr "Ponentes"
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:3
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:10
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:30
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:75
+msgid "Posters"
+msgstr "Carteles"
+
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:31
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:86
+msgid "Gallery"
+msgstr "Galería"
+
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:32
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:100
+msgid "News"
+msgstr "Noticias"
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/sponsors.html:2
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:33
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:115
+msgid "Sponsors"
+msgstr "Patrocinadores"
+
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:95
+#, python-format
+msgid "and %(n)d more photo"
+msgid_plural "and %(n)d more photos"
+msgstr[0] "y %(n)d foto más"
+msgstr[1] "y %(n)d fotos más"
+
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:110
+#, python-format
+msgid "All %(n)d news item"
+msgid_plural "All %(n)d news"
+msgstr[0] "Las %(n)d noticias"
+msgstr[1] "Las %(n)d noticias"
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:6
+#: src/splent_io/splent_feature_editions/templates/editions/admin/sponsors.html:5
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:126
+#: src/splent_io/splent_feature_editions/templates/editions/hooks/home_section.html:10
+msgid "All editions"
+msgstr "Todas las ediciones"
+
+#: src/splent_io/splent_feature_editions/templates/editions/index.html:6
+msgid "Archive"
+msgstr "Archivo"
+
+#: src/splent_io/splent_feature_editions/templates/editions/index.html:7
+msgid "Every edition so far, with its programme."
+msgstr "Todas las ediciones celebradas hasta ahora, con su programa."
+
+#: src/splent_io/splent_feature_editions/templates/editions/hooks/home_section.html:4
+#: src/splent_io/splent_feature_editions/templates/editions/index.html:20
+#: src/splent_io/splent_feature_editions/templates/events/list.html:33
+msgid "Past editions"
+msgstr "Ediciones anteriores"
+
+#: src/splent_io/splent_feature_editions/templates/editions/index.html:29
+msgid "No editions yet."
+msgstr "Todavía no hay ediciones."
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:3
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:9
+msgid "Photos"
+msgstr "Fotos"
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:7
+msgid "Posters of %(name)s"
+msgstr "Carteles de %(name)s"
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:7
+#, python-format
+msgid "Photos of %(name)s"
+msgstr "Fotos de %(name)s"
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:12
+msgid "Posters are pulled from the whole image library."
+msgstr "Los carteles se toman de toda la biblioteca de imágenes."
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:12
+msgid "Photos come from the public gallery; upload new ones in Media first."
+msgstr ""
+"Las fotos vienen de la galería pública; sube nuevas en Media primero.La "
+"galería que se muestra en la página de esta edición. Elige de la "
+"biblioteca; sube fotos nuevas en Media primero."
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:20
+#: src/splent_io/splent_feature_editions/templates/editions/admin/sponsors.html:15
+msgid "In this edition"
+msgstr "En esta edición"
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:31
+#: src/splent_io/splent_feature_editions/templates/editions/admin/sponsors.html:29
+msgid "Remove"
+msgstr "Quitar"
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:38
+msgid "Nothing here yet. Add some below."
+msgstr "Aún no hay nada. Añade algo abajo."
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:44
+msgid "Add posters"
+msgstr "Añadir carteles"
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:44
+msgid "Add photos"
+msgstr "Añadir fotos"
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:49
+msgid "Tick the images to add, then Save."
+msgstr "Marca las imágenes a añadir y guarda."
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:61
+msgid "Nothing left to add. Upload more in Media."
+msgstr "No queda nada por añadir. Sube más en Media."
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:64
+#: src/splent_io/splent_feature_editions/templates/editions/admin/sponsors.html:63
+msgid "Add selected"
+msgstr "Añadir seleccionadas"
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/sponsors.html:6
+msgid "Sponsors of %(name)s"
+msgstr "Patrocinadores de %(name)s"
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/sponsors.html:7
+msgid ""
+"The sponsors and collaborators shown on this edition's page. Manage the "
+"partners themselves in Partners."
+msgstr "Los patrocinadores y colaboradores que se muestran en la página de esta edición. Gestiona los colaboradores en Partners."
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/sponsors.html:36
+msgid "No sponsors yet. Add some below."
+msgstr "Aún no hay patrocinadores. Añade algunos abajo."
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/sponsors.html:42
+msgid "Add sponsors"
+msgstr "Añadir patrocinadores"
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/sponsors.html:47
+msgid "Tick the partners to add, then Save."
+msgstr "Marca los colaboradores a añadir y guarda."
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/sponsors.html:60
+msgid ""
+"Every partner is already a sponsor of this edition. Create more in "
+"Partners."
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/templates/editions/hooks/home_hero.html:18
+msgid "days"
+msgstr "días"
+
+#: src/splent_io/splent_feature_editions/templates/editions/hooks/home_hero.html:19
+msgid "hours"
+msgstr "horas"
+
+#: src/splent_io/splent_feature_editions/templates/editions/hooks/home_hero.html:20
+msgid "min"
+msgstr "min"
+
+#: src/splent_io/splent_feature_editions/templates/editions/hooks/home_hero.html:21
+msgid "sec"
+msgstr "seg"
+
+#: src/splent_io/splent_feature_editions/templates/editions/hooks/home_hero.html:30
+msgid "See the programme"
+msgstr "Ver el programa"
+
+#: src/splent_io/splent_feature_editions/templates/editions/hooks/home_hero.html:32
+msgid "About this edition"
+msgstr "Sobre esta edición"
+
+#: src/splent_io/splent_feature_editions/templates/events/detail.html:26
+msgid "Room"
+msgstr "Sala"
+
+#: src/splent_io/splent_feature_editions/templates/events/detail.html:35
+msgid "When"
+msgstr "Cuándo"
+
+#: src/splent_io/splent_feature_editions/templates/events/detail.html:36
+msgid "EEEE d MMMM, HH:mm"
+msgstr "EEEE d 'de' MMMM, HH:mm"
+
+#: src/splent_io/splent_feature_editions/templates/events/detail.html:44
+msgid "Speaker"
+msgstr "Ponente"
+
+#: src/splent_io/splent_feature_editions/templates/events/detail.html:62
+msgid "More info"
+msgstr "Más información"
+
+#: src/splent_io/splent_feature_editions/templates/events/detail.html:65
+msgid "Back to events"
+msgstr "Volver a eventos"
+
+#: src/splent_io/splent_feature_editions/templates/events/list.html:11
+#: src/splent_io/splent_feature_editions/templates/events/list.html:18
+msgid "Events"
+msgstr "Eventos"
+
+#: src/splent_io/splent_feature_editions/templates/events/list.html:19
+msgid "Talks, workshops and competitions."
+msgstr "Charlas, talleres y competiciones."
+
+#: src/splent_io/splent_feature_editions/templates/events/list.html:30
+msgid "Meanwhile, browse what happened last time."
+msgstr "Mientras tanto, echa un vistazo a lo que pasó en la última edición."
+
+#: src/splent_io/splent_feature_editions/templates/events/list.html:48
+msgid "No events yet."
+msgstr "Todavía no hay eventos."
+
+#~ msgid "Every gallery photo is already in this edition. Upload more in Media."
+#~ msgstr ""
+#~ "Todas las fotos de la galería ya"
+#~ " están en esta edición. Sube más "
+#~ "en Media."
+

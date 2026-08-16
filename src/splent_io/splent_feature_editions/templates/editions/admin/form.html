@@ -1,0 +1,84 @@
+{% extends "base_template.html" %}
+
+{% block title %}{{ 'Edit edition' if edition else 'Add edition' }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column align-items-start gap-2 mb-4">
+    <h1 class="h3 mb-0">{{ 'Edit edition' if edition else 'Add edition' }}</h1>
+    <a href="{{ url_for('editions.admin_index') }}" class="btn btn-outline-secondary">← Back to editions</a>
+</div>
+
+<form method="POST" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label">Name *</label>
+                <input name="name" class="form-control" required value="{{ edition.name if edition else '' }}" placeholder="InnoSoft Days XIV">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Number</label>
+                <input name="number" type="number" min="1" class="form-control" value="{{ edition.number if edition and edition.number else '' }}">
+                <div class="form-text">Ordinal, 14 for the XIV.</div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Order</label>
+                <input name="order" type="number" class="form-control" value="{{ edition.order if edition else 0 }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Starts on</label>
+                <input name="starts_on" type="date" class="form-control" value="{{ edition.starts_on.isoformat() if edition and edition.starts_on else '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Ends on</label>
+                <input name="ends_on" type="date" class="form-control" value="{{ edition.ends_on.isoformat() if edition and edition.ends_on else '' }}">
+            </div>
+            <div class="col-md-8">
+                <label class="form-label">Venue</label>
+                <input name="venue" class="form-control" value="{{ edition.venue if edition else '' }}" placeholder="ETSII, Universidad de Sevilla">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Slug</label>
+                <input name="slug" class="form-control" value="{{ edition.slug if edition else '' }}" placeholder="auto from the name">
+                <div class="form-text">Public address, /editions/&lt;slug&gt;.</div>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Summary</label>
+                <textarea name="summary" class="form-control" rows="2" placeholder="One line under the title on the homepage and the archive.">{{ edition.summary if edition else '' }}</textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control" rows="6">{{ edition.description if edition else '' }}</textarea>
+                <div class="form-text">Shown on the edition page above the programme. HTML allowed.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Image URL</label>
+                <input name="image" class="form-control" value="{{ edition.image if edition else '' }}" placeholder="/static/uploads/poster.jpg">
+                <div class="form-text">Poster or cover. Upload it in Media and paste its address.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Registration URL</label>
+                <input name="registration_url" type="url" class="form-control" value="{{ edition.registration_url if edition else '' }}" placeholder="https://forms.example/register">
+                <div class="form-text">Where visitors sign up. Empty hides the Register button.</div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" name="is_current" id="is_current" {{ 'checked' if edition and edition.is_current else '' }}>
+                    <label class="form-check-label" for="is_current">Current edition</label>
+                </div>
+                <div class="form-text">Drives the homepage hero and the programme page. Only one at a time.</div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" name="published" id="published" {{ 'checked' if (edition.published if edition else True) else '' }}>
+                    <label class="form-check-label" for="published">Published</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer text-end">
+        <a href="{{ url_for('editions.admin_index') }}" class="btn btn-link text-muted">Cancel</a>
+        <button class="btn btn-primary" type="submit">{{ 'Save changes' if edition else 'Add edition' }}</button>
+    </div>
+</form>
+{% endblock %}

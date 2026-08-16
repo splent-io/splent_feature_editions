@@ -1,0 +1,30 @@
+{# The programme of one edition, day by day. Included with:
+     programme : [{"date": date | None, "events": [...]}] (see service)
+   Renders a friendly line when the list is empty. #}
+{% if programme %}
+<div class="programme">
+    {% for day in programme %}
+    <section class="programme__day">
+        <h3 class="programme__day-title">{{ editions.day_label(day.date, over=(active is defined and active and editions.is_over(active))) }}</h3>
+        <ol class="programme__slots">
+            {% for e in day.events %}
+            <li class="programme__slot">
+                <span class="programme__time">{{ editions.time_range(e) or _('All day') }}</span>
+                <div class="programme__body">
+                    <a class="programme__title" href="{{ url_for('events.detail', slug=e.slug) }}">{{ e.title }}</a>
+                    <span class="programme__meta">
+                        <span class="badge">{{ _(e.kind) }}</span>
+                        {% if e.room %}<span class="programme__room">{{ e.room }}</span>{% endif %}
+                        {% if e.speaker %}<span class="programme__speaker">{{ e.speaker }}</span>{% endif %}
+                    </span>
+                    {% if e.summary %}<p class="programme__summary">{{ e.summary }}</p>{% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+    </section>
+    {% endfor %}
+</div>
+{% else %}
+<p class="programme__empty">{{ _('The programme will be announced soon.') }}</p>
+{% endif %}

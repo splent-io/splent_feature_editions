@@ -1,0 +1,11 @@
+{# Homepage section (home.section slot): the past editions, newest first,
+   with `current` available so the card partial can tell them apart. #}
+<section class="container section editions-home">
+    <h2 class="section-title">{{ _('Past editions') }}</h2>
+    <div class="edition-grid">
+        {% for edition in past %}
+        {% include "editions/_card.html" %}
+        {% endfor %}
+    </div>
+    <p class="editions-home__more"><a class="btn btn-ghost" href="{{ url_for('editions.index') }}">{{ _('All editions') }}</a></p>
+</section>
