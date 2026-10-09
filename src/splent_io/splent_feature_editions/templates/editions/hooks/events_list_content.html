@@ -1,0 +1,13 @@
+{#- events.list.content: /events as the programme of the current edition,
+    day by day, pointing at the archive for the rest. Expects `current`. -#}
+<div class="container section">
+    {% with active = current %}{% include "editions/_switcher.html" %}{% endwith %}
+    {% set programme = editions.programme(current) %}
+    {% with active = current %}{% include "editions/_programme.html" %}{% endwith %}
+    {% if not programme and editions.past %}
+    <p class="programme__hint">{{ _('Meanwhile, browse what happened last time.') }}</p>
+    {% endif %}
+    {% if editions.past %}
+    <p class="programme__archive"><a class="btn btn-ghost" href="{{ url_for('editions.index') }}">{{ _('Past editions') }}</a></p>
+    {% endif %}
+</div>

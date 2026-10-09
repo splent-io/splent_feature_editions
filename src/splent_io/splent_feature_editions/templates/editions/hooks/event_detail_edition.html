@@ -1,0 +1,3 @@
+{#- events.detail.before_meta: the edition an event belongs to, linking to
+    that edition's page. Expects `edition`. -#}
+<p class="event-detail__edition"><a href="{{ url_for('editions.detail', slug=edition.slug) }}">{{ edition.name }}</a>{% if edition.starts_on %} · {{ editions.date_range(edition) }}{% endif %}</p>

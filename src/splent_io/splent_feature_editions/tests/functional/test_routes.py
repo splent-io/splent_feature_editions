@@ -97,3 +97,95 @@ def test_home_hero_is_the_current_edition(test_client):
     assert "Days XIV" in html
     assert "https://example.org/register" in html
     assert 'class="countdown"' in html
+
+
+# ── What editions adds to the events pages, through events' slots ───────
+#
+# Editions used to ship near copies of four events templates. It now fills
+# the slots events opens, so these pages keep events' own templates and
+# change with them.
+
+
+@pytest.fixture
+def admin_client(test_client):
+    """The test client signed in, which is all the events admin screens ask."""
+    auth = pytest.importorskip("splent_io.splent_feature_auth.models")
+    app = test_client.application
+    with app.app_context():
+        user = auth.User(email="editions-admin@example.com", active=True, role="admin")
+        user.set_password("secret")
+        db.session.add(user)
+        db.session.commit()
+    test_client.post(
+        "/login",
+        data={"email": "editions-admin@example.com", "password": "secret"},
+        follow_redirects=True,
+    )
+    if test_client.get("/admin/events").status_code != 200:
+        pytest.skip("the product under test does not sign in through /login")
+    return test_client
+
+
+def _event_id(app, slug):
+    with app.app_context():
+        return Event.query.filter_by(slug=slug).one().id
+
+
+def test_feature_ships_no_copy_of_the_events_templates():
+    from pathlib import Path
+
+    import splent_io.splent_feature_editions as feature
+
+    templates = Path(feature.__file__).parent / "templates"
+    assert not (templates / "events").exists()
+
+
+def test_events_page_is_titled_after_the_current_edition(test_client):
+    _seed(test_client.application)
+    html = _get(test_client, "/events").data.decode()
+    title = html.split("<title>", 1)[1].split("</title>", 1)[0]
+    assert title.strip().startswith("Days XIV —")
+    assert 'class="card-grid"' not in html
+
+
+def test_events_page_without_editions_is_the_base_card_grid(test_client):
+    html = _get(test_client, "/events").data.decode()
+    assert 'class="card-grid"' in html
+    assert 'class="programme' not in html
+
+
+def test_event_page_names_its_edition_above_the_meta(test_client):
+    _seed(test_client.application)
+    html = _get(test_client, "/events/old-keynote").data.decode()
+    line = (
+        '<p class="event-detail__edition"><a href="/editions/days-xiii">Days XIII</a>'
+    )
+    assert line in html
+    assert html.index(line) < html.index('class="event-meta"')
+
+
+def test_admin_events_list_links_editions_and_badges_each_event(admin_client):
+    _seed(admin_client.application)
+    html = admin_client.get("/admin/events").data.decode()
+    assert 'class="d-flex gap-2"' in html
+    assert 'href="/admin/editions"' in html
+    assert "+ New edition" in html
+    assert '<span class="badge bg-light text-dark border">Days XIII</span>' in html
+
+
+def test_admin_event_form_offers_every_edition(admin_client):
+    _seed(admin_client.application)
+    html = admin_client.get("/admin/events/new").data.decode()
+    assert '<select name="edition_id" class="form-select">' in html
+    assert "Secret (draft)" in html
+    assert html.index('name="edition_id"') < html.index('name="speaker"')
+
+
+def test_admin_event_form_selects_the_event_edition(admin_client):
+    app = admin_client.application
+    _seed(app)
+    event_id = _event_id(app, "old-keynote")
+    with app.app_context():
+        past_id = Edition.query.filter_by(slug="days-xiii").one().id
+    html = admin_client.get(f"/admin/events/{event_id}/edit").data.decode()
+    assert f'<option value="{past_id}" selected>Days XIII</option>' in html

@@ -3,9 +3,12 @@
 One lazy object per request, handed to every template through
 ``inject_context_vars``. It answers questions (which edition is current, the
 programme of one, the edition of an event) only when a template asks, so a
-page that never mentions editions costs no query. The overridden events
-templates and the homepage hero read from it; the feature's own pages get
-the same object plus explicit view context.
+page that never mentions editions costs no query. What this feature adds to
+the events pages (see hooks.py) and the homepage hero read from it; the
+feature's own pages get the same object plus explicit view context.
+
+``current_context()`` hands out that object, one per request, so the page
+and every hook callback rendered for it share what has been looked up.
 """
 
 from __future__ import annotations
@@ -193,3 +196,24 @@ class EditionsContext:
         if event.ends_at and event.ends_at.date() == event.starts_at.date():
             return f"{start} - {event.ends_at.strftime('%H:%M')}"
         return start
+
+
+_REQUEST_KEY = "splent.editions.context"
+
+
+def current_context() -> EditionsContext:
+    """The request's ``EditionsContext``, created on first use.
+
+    Kept in the WSGI environ rather than ``flask.g`` because an application
+    context can outlive one request (a test client inside ``app_context()``,
+    the console), and a cached current edition must not leak into the next
+    request. Outside a request each call gets a fresh object.
+    """
+    from flask import has_request_context, request
+
+    if not has_request_context():
+        return EditionsContext()
+    ctx = request.environ.get(_REQUEST_KEY)
+    if ctx is None:
+        ctx = request.environ[_REQUEST_KEY] = EditionsContext()
+    return ctx

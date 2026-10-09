@@ -6,9 +6,8 @@ from splent_framework.services.service_locator import register_service
 from splent_io.splent_feature_editions.models import EventEditionMixin
 from splent_io.splent_feature_editions.services import EditionsService
 
-# The blueprint also makes this feature's template overrides
-# (templates/events/*.html) win over the base events feature's, through the
-# refinement declared in pyproject.toml.
+# What editions adds to the events pages goes through the slots events opens
+# (see hooks.py), not through copies of its templates.
 editions_bp = create_blueprint(__name__)
 
 
@@ -63,6 +62,6 @@ def _nav_children():
 
 
 def inject_context_vars(app):
-    from splent_io.splent_feature_editions.context import EditionsContext
+    from splent_io.splent_feature_editions.context import current_context
 
-    return {"editions": EditionsContext()}
+    return {"editions": current_context()}

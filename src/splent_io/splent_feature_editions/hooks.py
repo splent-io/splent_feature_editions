@@ -6,13 +6,29 @@
   hero reads the current edition (dates, venue, countdown, registration) and
   changes when an administrator flags the next one. The shell (public) draws
   its own hero only when nothing contributes here.
+
+What editions adds to the events pages, through the slots events opens
+instead of copies of its templates:
+
+* ``events.list.title``, ``events.list.hero``, ``events.list.content``: with a
+  current edition, /events is that edition's programme, day by day, and
+  points at the archive for the rest. Without one the callbacks return ""
+  and events renders its own card grid, so the page never goes blank between
+  installing the feature and creating the first edition.
+* ``events.detail.before_meta``: the edition an event belongs to, linking to
+  that edition's page.
+* ``events.admin.list.actions``: buttons to the editions screens.
+* ``events.admin.list.event_meta``: the edition of each event as a badge.
+* ``events.admin.form.fields``: the edition selector.
 """
 
 from flask import render_template, request, url_for
-from markupsafe import Markup
+from markupsafe import Markup, escape
 
 from splent_framework.hooks.template_hooks import register_template_hook
 from splent_framework.services.service_locator import service_proxy
+
+from splent_io.splent_feature_editions.context import current_context
 
 
 def editions_admin_link():
@@ -75,6 +91,60 @@ def editions_home_section():
     )
 
 
+def _render(template, **context):
+    """A partial under templates/editions/hooks, sharing the request's
+    editions context with the page it lands in."""
+    return Markup(
+        render_template(
+            f"editions/hooks/{template}", editions=current_context(), **context
+        )
+    )
+
+
+def events_list_title():
+    current = current_context().current
+    return escape(current.name) if current else ""
+
+
+def events_list_hero():
+    current = current_context().current
+    return _render("events_list_hero.html", current=current) if current else ""
+
+
+def events_list_content():
+    current = current_context().current
+    return _render("events_list_content.html", current=current) if current else ""
+
+
+def event_edition(event):
+    edition = current_context().of_event(event)
+    return _render("event_detail_edition.html", edition=edition) if edition else ""
+
+
+def events_admin_actions():
+    return _render("events_admin_actions.html")
+
+
+def event_edition_badge(event):
+    name = current_context().name_of(getattr(event, "edition_id", None))
+    if not name:
+        return ""
+    return Markup(' · <span class="badge bg-light text-dark border">{}</span>').format(
+        name
+    )
+
+
+def event_edition_field(event):
+    return _render("events_admin_form_fields.html", event=event)
+
+
 register_template_hook("layout.authenticated_sidebar", editions_admin_link)
 register_template_hook("home.hero", editions_home_hero)
 register_template_hook("home.section", editions_home_section, order=25)
+register_template_hook("events.list.title", events_list_title)
+register_template_hook("events.list.hero", events_list_hero)
+register_template_hook("events.list.content", events_list_content)
+register_template_hook("events.detail.before_meta", event_edition)
+register_template_hook("events.admin.list.actions", events_admin_actions)
+register_template_hook("events.admin.list.event_meta", event_edition_badge)
+register_template_hook("events.admin.form.fields", event_edition_field)

@@ -1,0 +1,4 @@
+{#- events.list.hero: the current edition as the hero of /events.
+    Expects `current` (the current edition). -#}
+{{ render_block('hero', eyebrow=_('Programme'), title=current.name,
+                subtitle=((editions.date_range(current) if current.starts_on else '') ~ (' · ' ~ current.venue if current.venue else ''))) }}
