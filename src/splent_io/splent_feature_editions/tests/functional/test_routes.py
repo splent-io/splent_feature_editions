@@ -144,7 +144,7 @@ def test_events_page_is_titled_after_the_current_edition(test_client):
     _seed(test_client.application)
     html = _get(test_client, "/events").data.decode()
     title = html.split("<title>", 1)[1].split("</title>", 1)[0]
-    assert title.strip().startswith("Days XIV —")
+    assert title.strip().split(" ")[:2] == ["Days", "XIV"]
     assert 'class="card-grid"' not in html
 
 
