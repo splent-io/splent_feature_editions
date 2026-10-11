@@ -74,10 +74,16 @@ class EditionPhoto(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     edition_id = db.Column(
-        db.Integer, db.ForeignKey("edition.id", ondelete="CASCADE"), nullable=False, index=True
+        db.Integer,
+        db.ForeignKey("edition.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     media_id = db.Column(
-        db.Integer, db.ForeignKey("media_item.id", ondelete="CASCADE"), nullable=False, index=True
+        db.Integer,
+        db.ForeignKey("media_item.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     caption = db.Column(db.String(255), default="")
     # "photo" (the edition's gallery) or "poster" (its carteles). Kept in one
@@ -123,10 +129,16 @@ class EditionSponsor(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     edition_id = db.Column(
-        db.Integer, db.ForeignKey("edition.id", ondelete="CASCADE"), nullable=False, index=True
+        db.Integer,
+        db.ForeignKey("edition.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     partner_id = db.Column(
-        db.Integer, db.ForeignKey("partner.id", ondelete="CASCADE"), nullable=False, index=True
+        db.Integer,
+        db.ForeignKey("partner.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     order = db.Column(db.Integer, default=0, index=True)
 

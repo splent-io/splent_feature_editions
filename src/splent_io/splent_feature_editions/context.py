@@ -190,7 +190,11 @@ class EditionsContext:
             return ""
         # A start at midnight with no end is a day-only date (the source
         # gave the day, not the hour): shown as all day, not as 00:00.
-        if event.starts_at.hour == 0 and event.starts_at.minute == 0 and not event.ends_at:
+        if (
+            event.starts_at.hour == 0
+            and event.starts_at.minute == 0
+            and not event.ends_at
+        ):
             return ""
         start = event.starts_at.strftime("%H:%M")
         if event.ends_at and event.ends_at.date() == event.starts_at.date():

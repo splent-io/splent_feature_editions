@@ -108,12 +108,25 @@ def test_edition_photos_attach_detach_and_order(test_client):
 
     with test_client.application.app_context():
         svc = EditionsService()
-        ed = Edition(name="Gallery Ed", slug="gallery-ed", starts_on=date(2085, 11, 1), ends_on=date(2085, 11, 2), published=True)
-        db.session.add(ed); db.session.commit()
+        ed = Edition(
+            name="Gallery Ed",
+            slug="gallery-ed",
+            starts_on=date(2085, 11, 1),
+            ends_on=date(2085, 11, 2),
+            published=True,
+        )
+        db.session.add(ed)
+        db.session.commit()
         imgs = []
         for i in range(3):
-            m = MediaItem(filename=f"g{i}.jpg", url=f"/static/uploads/g{i}.jpg", mime_type="image/jpeg", in_gallery=True)
-            db.session.add(m); imgs.append(m)
+            m = MediaItem(
+                filename=f"g{i}.jpg",
+                url=f"/static/uploads/g{i}.jpg",
+                mime_type="image/jpeg",
+                in_gallery=True,
+            )
+            db.session.add(m)
+            imgs.append(m)
         db.session.commit()
         ids = [m.id for m in imgs]
 
@@ -138,10 +151,18 @@ def test_edition_sponsors_attach_detach(test_client):
 
     with test_client.application.app_context():
         svc = EditionsService()
-        ed = Edition(name="Sponsor Ed", slug="sponsor-ed", starts_on=date(2084, 11, 1), ends_on=date(2084, 11, 2), published=True)
-        db.session.add(ed); db.session.commit()
+        ed = Edition(
+            name="Sponsor Ed",
+            slug="sponsor-ed",
+            starts_on=date(2084, 11, 1),
+            ends_on=date(2084, 11, 2),
+            published=True,
+        )
+        db.session.add(ed)
+        db.session.commit()
         ps = [Partner(name=f"Corp {i}", active=(i == 0), order=i) for i in range(3)]
-        db.session.add_all(ps); db.session.commit()
+        db.session.add_all(ps)
+        db.session.commit()
         ids = [p.id for p in ps]
 
         assert svc.attach_sponsors(ed, ids) == 3

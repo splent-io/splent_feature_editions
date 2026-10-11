@@ -56,7 +56,10 @@ def _nav_children():
         )
     for edition in service.past(current):
         items.append(
-            {"label": edition.name, "href": url_for("editions.detail", slug=edition.slug)}
+            {
+                "label": edition.name,
+                "href": url_for("editions.detail", slug=edition.slug),
+            }
         )
     return items
 

@@ -180,11 +180,16 @@ def admin_photos_attach(edition_id):
     kind = _photo_kind()
     ids = request.form.getlist("media_ids")
     added = editions_service.attach_photos(edition, ids, kind) if ids else 0
-    flash(f"Added {added} item(s)." if added else "Nothing selected.", "success" if added else "info")
+    flash(
+        f"Added {added} item(s)." if added else "Nothing selected.",
+        "success" if added else "info",
+    )
     return redirect(url_for("editions.admin_photos", edition_id=edition_id, kind=kind))
 
 
-@editions_bp.route("/admin/editions/<int:edition_id>/photos/<int:media_id>/detach", methods=["POST"])
+@editions_bp.route(
+    "/admin/editions/<int:edition_id>/photos/<int:media_id>/detach", methods=["POST"]
+)
 @login_required
 def admin_photos_detach(edition_id, media_id):
     edition = Edition.query.get_or_404(edition_id)
@@ -233,11 +238,17 @@ def admin_sponsors_attach(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     ids = request.form.getlist("partner_ids")
     added = editions_service.attach_sponsors(edition, ids) if ids else 0
-    flash(f"Added {added} sponsor(s)." if added else "Nothing selected.", "success" if added else "info")
+    flash(
+        f"Added {added} sponsor(s)." if added else "Nothing selected.",
+        "success" if added else "info",
+    )
     return redirect(url_for("editions.admin_sponsors", edition_id=edition_id))
 
 
-@editions_bp.route("/admin/editions/<int:edition_id>/sponsors/<int:partner_id>/detach", methods=["POST"])
+@editions_bp.route(
+    "/admin/editions/<int:edition_id>/sponsors/<int:partner_id>/detach",
+    methods=["POST"],
+)
 @login_required
 def admin_sponsors_detach(edition_id, partner_id):
     edition = Edition.query.get_or_404(edition_id)

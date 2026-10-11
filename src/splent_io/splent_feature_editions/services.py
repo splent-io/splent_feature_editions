@@ -7,7 +7,11 @@ from splent_framework.services.BaseService import BaseService
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.utils.text import slugify as _slugify
 
-from splent_io.splent_feature_editions.models import Edition, EditionPhoto, EditionSponsor
+from splent_io.splent_feature_editions.models import (
+    Edition,
+    EditionPhoto,
+    EditionSponsor,
+)
 from splent_io.splent_feature_editions.repositories import EditionsRepository
 from splent_io.splent_feature_events.models import Event
 
@@ -127,7 +131,9 @@ class EditionsService(BaseService):
     def photo_media_ids(self, edition, kind: str = "photo") -> set:
         return {
             p.media_id
-            for p in EditionPhoto.query.filter_by(edition_id=edition.id, kind=kind).all()
+            for p in EditionPhoto.query.filter_by(
+                edition_id=edition.id, kind=kind
+            ).all()
         }
 
     def attach_photos(self, edition, media_ids, kind: str = "photo") -> int:
@@ -147,7 +153,9 @@ class EditionsService(BaseService):
                 continue
             added += 1
             db.session.add(
-                EditionPhoto(edition_id=edition.id, media_id=mid, kind=kind, order=start + added)
+                EditionPhoto(
+                    edition_id=edition.id, media_id=mid, kind=kind, order=start + added
+                )
             )
             existing.add(mid)
         if added:
@@ -179,7 +187,10 @@ class EditionsService(BaseService):
         )
 
     def sponsor_partner_ids(self, edition) -> set:
-        return {s.partner_id for s in EditionSponsor.query.filter_by(edition_id=edition.id).all()}
+        return {
+            s.partner_id
+            for s in EditionSponsor.query.filter_by(edition_id=edition.id).all()
+        }
 
     def attach_sponsors(self, edition, partner_ids) -> int:
         existing = self.sponsor_partner_ids(edition)
@@ -196,7 +207,9 @@ class EditionsService(BaseService):
                 continue
             added += 1
             db.session.add(
-                EditionSponsor(edition_id=edition.id, partner_id=pid, order=start + added)
+                EditionSponsor(
+                    edition_id=edition.id, partner_id=pid, order=start + added
+                )
             )
             existing.add(pid)
         if added:
@@ -204,7 +217,9 @@ class EditionsService(BaseService):
         return added
 
     def detach_sponsor(self, edition, partner_id) -> None:
-        EditionSponsor.query.filter_by(edition_id=edition.id, partner_id=int(partner_id)).delete()
+        EditionSponsor.query.filter_by(
+            edition_id=edition.id, partner_id=int(partner_id)
+        ).delete()
         db.session.commit()
 
     # ── Speakers (derived from the programme) ────────────────────────────
