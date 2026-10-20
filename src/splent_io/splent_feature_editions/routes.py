@@ -1,11 +1,14 @@
 from datetime import date
 
 from flask import abort, flash, redirect, render_template, request, url_for
-from flask_login import login_required
 
 from splent_io.splent_feature_editions import editions_bp
 from splent_io.splent_feature_editions.models import Edition
+from splent_framework.decorators.decorators import role_required
 from splent_framework.services.service_locator import service_proxy
+
+# Only the panel's accounts manage editions (the admin dashboard's roles).
+PANEL_ROLES = ("admin", "staff")
 
 editions_service = service_proxy("EditionsService")
 media_service = service_proxy("MediaService")
@@ -72,7 +75,7 @@ def _form_to_data(form):
 
 
 @editions_bp.route("/admin/editions", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_index():
     editions = editions_service.list_all()
     current = editions_service.current()
@@ -86,7 +89,7 @@ def admin_index():
 
 
 @editions_bp.route("/admin/editions/new", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_new():
     if request.method == "POST":
         data = _form_to_data(request.form)
@@ -100,7 +103,7 @@ def admin_new():
 
 
 @editions_bp.route("/admin/editions/<int:edition_id>/edit", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_edit(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     if request.method == "POST":
@@ -119,7 +122,7 @@ def admin_edit(edition_id):
 
 
 @editions_bp.route("/admin/editions/<int:edition_id>/current", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_set_current(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     editions_service.set_current(edition)
@@ -128,7 +131,7 @@ def admin_set_current(edition_id):
 
 
 @editions_bp.route("/admin/editions/<int:edition_id>/adopt", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_adopt(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     moved = editions_service.adopt_events(edition)
@@ -148,7 +151,7 @@ def _photo_kind():
 
 
 @editions_bp.route("/admin/editions/<int:edition_id>/photos", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_photos(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     kind = _photo_kind()
@@ -174,7 +177,7 @@ def admin_photos(edition_id):
 
 
 @editions_bp.route("/admin/editions/<int:edition_id>/photos/attach", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_photos_attach(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     kind = _photo_kind()
@@ -190,7 +193,7 @@ def admin_photos_attach(edition_id):
 @editions_bp.route(
     "/admin/editions/<int:edition_id>/photos/<int:media_id>/detach", methods=["POST"]
 )
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_photos_detach(edition_id, media_id):
     edition = Edition.query.get_or_404(edition_id)
     kind = _photo_kind()
@@ -200,7 +203,7 @@ def admin_photos_detach(edition_id, media_id):
 
 
 @editions_bp.route("/admin/editions/<int:edition_id>/photos/reorder", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_photos_reorder(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     order = request.form.get("order", "")
@@ -214,7 +217,7 @@ def admin_photos_reorder(edition_id):
 # ADMIN — the edition's sponsors
 # =====================================================================
 @editions_bp.route("/admin/editions/<int:edition_id>/sponsors", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_sponsors(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     sponsors = editions_service.sponsors(edition)
@@ -233,7 +236,7 @@ def admin_sponsors(edition_id):
 
 
 @editions_bp.route("/admin/editions/<int:edition_id>/sponsors/attach", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_sponsors_attach(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     ids = request.form.getlist("partner_ids")
@@ -249,7 +252,7 @@ def admin_sponsors_attach(edition_id):
     "/admin/editions/<int:edition_id>/sponsors/<int:partner_id>/detach",
     methods=["POST"],
 )
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_sponsors_detach(edition_id, partner_id):
     edition = Edition.query.get_or_404(edition_id)
     editions_service.detach_sponsor(edition, partner_id)
@@ -258,7 +261,7 @@ def admin_sponsors_detach(edition_id, partner_id):
 
 
 @editions_bp.route("/admin/editions/<int:edition_id>/delete", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_delete(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     name = edition.name

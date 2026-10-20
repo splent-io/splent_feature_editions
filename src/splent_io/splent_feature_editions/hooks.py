@@ -1,6 +1,7 @@
 """Template hooks for splent_feature_editions.
 
-* ``layout.authenticated_sidebar``: admin sidebar link to the editions screen.
+* ``layout.authenticated_sidebar``: admin sidebar link to the editions screen,
+  for the accounts the screen lets in.
 * ``home.hero``: the homepage hero, owned by the current edition. Instead of
   the product hardcoding "Edition XIV, 3 to 5 November" in its config, the
   hero reads the current edition (dates, venue, countdown, registration) and
@@ -25,13 +26,22 @@ instead of copies of its templates:
 from flask import render_template, request, url_for
 from markupsafe import Markup, escape
 
+from splent_framework.decorators.decorators import has_role
 from splent_framework.hooks.template_hooks import register_template_hook
 from splent_framework.services.service_locator import service_proxy
 
 from splent_io.splent_feature_editions.context import current_context
+from splent_io.splent_feature_editions.routes import PANEL_ROLES
 
 
 def editions_admin_link():
+    """Sidebar entry for the Editions management screen.
+
+    Drawn for the accounts the screen lets in. Asking with the endpoint the
+    link opens makes it follow an access policy another feature registers.
+    """
+    if not has_role(*PANEL_ROLES, endpoint="editions.admin_index"):
+        return ""
     active = (
         "active"
         if request.endpoint and request.endpoint.startswith("editions.admin")

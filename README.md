@@ -1,0 +1,70 @@
+# splent_feature_editions
+
+The `editions` feature of a [SPLENT](https://splent.io) product line.
+
+A SPLENT feature is a Python package that a product composes with others.
+Its models, routes, services, templates and hooks are registered when the
+product starts. What this feature provides and requires is listed in the
+`[tool.splent.contract]` section of `pyproject.toml`, which
+`splent feature:contract --write` keeps in sync with the source.
+
+## What it does
+
+The editions of a recurring event. It refines `splent_feature_events`, so
+every event can belong to an edition. `/editions` is the archive, with the
+current edition on top, and `/editions/<slug>` shows one edition with its
+programme day by day, its photos, posters and sponsors. With a current
+edition, `/events` becomes that edition's programme and the home page hero
+shows its dates, venue and registration link. All of it goes through the
+slots events opens, so this feature copies none of its templates.
+
+The panel manages the editions at `/admin/editions`. There an edition is
+created, edited, flagged as the current one or deleted, gets its photo
+gallery, posters and sponsors, and adopts the events dated within it.
+
+## Access
+
+The screens under `/admin/editions` open for the accounts whose role is
+`admin` or `staff`, the same pair the admin dashboard lets in. Any other
+signed-in account gets 403 and does not see the Editions link in the
+sidebar, and an anonymous visitor is sent to log in. The public pages stay
+open to everyone.
+
+Another feature can decide for these screens through an access policy, which
+the framework asks before the roles (`register_access_policy` for the
+endpoints under `editions.admin`). `splent_feature_edition_staff` registers
+one, which lets in an account that holds a role in some edition although its
+own role is `user`, and that feature then narrows it to what its role allows
+in each edition. The sidebar link follows the same answer. Without such a
+feature the roles alone decide, and to let a person manage the editions you
+give their account the staff role.
+
+```bash
+splent feature:auth set-role someone@example.com staff
+```
+
+With `splent_feature_edition_staff` installed, give the person a role in an
+edition instead (see that feature).
+
+## Use it in a product
+
+```bash
+splent feature:add splent_feature_editions
+```
+
+## Develop
+
+```bash
+splent feature:test splent_feature_editions
+splent feature:contract splent_feature_editions
+```
+
+## Release
+
+```bash
+splent feature:release splent_feature_editions --dry-run --bump patch
+splent feature:release splent_feature_editions
+```
+
+The first command rehearses the release and changes nothing. The second
+publishes it to the git forge and to PyPI, and a PyPI version is permanent.
