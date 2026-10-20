@@ -24,18 +24,20 @@ gallery, posters and sponsors, and adopts the events dated within it.
 
 ## Access
 
-The screens under `/admin/editions` open for the accounts whose role is
-`admin` or `staff`, the same pair the admin dashboard lets in. Any other
-signed-in account gets 403 and does not see the Editions link in the
-sidebar, and an anonymous visitor is sent to log in. The public pages stay
-open to everyone.
+The screens of this feature under `/admin/editions` open for the accounts
+whose role is `admin` or `staff`, the same pair the admin dashboard lets in.
+Any other signed-in account gets 403 and does not see the Editions link in
+the sidebar, and an anonymous visitor is sent to log in. The public pages
+stay open to everyone. The `/admin/editions/<id>/staff` screens belong to
+`splent_feature_edition_staff` and follow its rules.
 
 Another feature can decide for these screens through an access policy, which
 the framework asks before the roles (`register_access_policy` for the
 endpoints under `editions.admin`). `splent_feature_edition_staff` registers
 one, which lets in an account that holds a role in some edition although its
 own role is `user`, and that feature then narrows it to what its role allows
-in each edition. The sidebar link follows the same answer. Without such a
+in each edition. The same policy keeps out a `staff` account that holds no
+role in an edition. The sidebar link follows the same answer. Without such a
 feature the roles alone decide, and to let a person manage the editions you
 give their account the staff role.
 
