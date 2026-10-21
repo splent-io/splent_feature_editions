@@ -55,7 +55,12 @@ def _parse_date(value):
         return None
 
 
-def _form_to_data(form):
+def edition_form_data(form):
+    """The values the edit form of an edition sends, as save() takes them.
+
+    Public so that a feature which checks a save before the view runs, from
+    a before_request hook, reads the form exactly as the view saves it.
+    """
     number = (form.get("number") or "").strip()
     return {
         "name": (form.get("name") or "").strip(),
@@ -106,7 +111,7 @@ def admin_index():
 @role_required(*PANEL_ROLES)
 def admin_new():
     if request.method == "POST":
-        data = _form_to_data(request.form)
+        data = edition_form_data(request.form)
         if not data["name"]:
             flash("Name is required.", "danger")
             return redirect(url_for("editions.admin_new"))
@@ -123,7 +128,7 @@ def admin_new():
 def admin_edit(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     if request.method == "POST":
-        data = _form_to_data(request.form)
+        data = edition_form_data(request.form)
         if not data["name"]:
             flash("Name is required.", "danger")
             return redirect(url_for("editions.admin_edit", edition_id=edition_id))

@@ -45,6 +45,43 @@ class EditionsService(BaseService):
         """
         return self.repository.flagged_current() or self.repository.latest_published()
 
+    # What current() reads of an edition: the flag, whether it is published,
+    # and the start date and number that order the published ones. A save
+    # that changes none of them leaves the current edition where it is.
+    CURRENT_FIELDS = ("is_current", "published", "starts_on", "number")
+
+    def current_if_saved(self, edition: Edition, data: dict):
+        """The edition current() would return were *edition*, one already
+        stored, saved with *data*, the edit form's values, with nothing
+        saved.
+
+        The values current() reads (CURRENT_FIELDS) are written inside a
+        savepoint, keeping the flag exclusive as save() does, current() is
+        asked, and the savepoint is rolled back, so the answer comes from
+        the query current() runs and cannot drift from it. The session's
+        pending changes, if any, are flushed first, as begin_nested does,
+        and every object it holds is expired afterwards, so nothing read
+        inside the savepoint outlives it.
+        """
+        changes = {
+            key: data[key]
+            for key in self.CURRENT_FIELDS
+            if key in data and getattr(edition, key) != data[key]
+        }
+        if not changes:
+            return self.current()
+        savepoint = db.session.begin_nested()
+        try:
+            for key, value in changes.items():
+                setattr(edition, key, value)
+            db.session.flush()
+            if edition.is_current:
+                self.repository.clear_current(except_id=edition.id)
+            return self.current()
+        finally:
+            savepoint.rollback()
+            db.session.expire_all()
+
     def past(self, current=None):
         """Published editions other than the current one, newest first."""
         current = current or self.current()
