@@ -336,6 +336,22 @@ msgstr ""
 "Publicar esta edición o retirarla cambia cuál es la edición actual, y tu "
 "cuenta no puede cambiarlo."
 
+#: src/splent_io/splent_feature_editions/routes.py:156
+msgid ""
+"The image address must start with http:// or https://, or be a path on "
+"this site."
+msgstr ""
+"La dirección de la imagen tiene que empezar por http:// o https://, o ser"
+" una ruta de este sitio."
+
+#: src/splent_io/splent_feature_editions/routes.py:163
+msgid ""
+"The registration address must start with http://, https:// or mailto:, or"
+" be a path on this site."
+msgstr ""
+"La dirección de inscripción tiene que empezar por http://, https:// o "
+"mailto:, o ser una ruta de este sitio."
+
 #~ msgid "Every gallery photo is already in this edition. Upload more in Media."
 #~ msgstr ""
 #~ "Todas las fotos de la galería ya"

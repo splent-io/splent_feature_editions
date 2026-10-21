@@ -24,7 +24,7 @@
 
         <p class="hero-actions">
             {% if edition.registration_url and not is_over %}
-            <a class="btn btn-primary" href="{{ edition.registration_url }}" target="_blank" rel="noopener">{{ _('Register') }}</a>
+            <a class="btn btn-primary" href="{{ edition.registration_url | safe_url }}" target="_blank" rel="noopener">{{ _('Register') }}</a>
             {% endif %}
             {% if has_programme %}
             <a class="btn {{ 'btn-ghost' if (edition.registration_url and not is_over) else 'btn-primary' }}" href="{{ url_for('events.index') }}">{{ _('See the programme') }}</a>

@@ -328,3 +328,15 @@ msgid ""
 "Publishing or unpublishing this edition changes which edition is current,"
 " and your account does not change that."
 msgstr ""
+
+#: src/splent_io/splent_feature_editions/routes.py:156
+msgid ""
+"The image address must start with http:// or https://, or be a path on "
+"this site."
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/routes.py:163
+msgid ""
+"The registration address must start with http://, https:// or mailto:, or"
+" be a path on this site."
+msgstr ""

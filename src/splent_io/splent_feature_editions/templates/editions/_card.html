@@ -2,7 +2,7 @@
    card of the archive). #}
 {% set edition = edition if edition is defined else current %}
 <a class="card edition-card{{ ' edition-card--current' if edition is sameas current else '' }}" href="{{ url_for('editions.detail', slug=edition.slug) }}">
-    {% if edition.image %}<img class="card__img" src="{{ edition.image }}" alt="">{% endif %}
+    {% if edition.image %}<img class="card__img" src="{{ edition.image | safe_url }}" alt="">{% endif %}
     {% if edition is sameas current %}<span class="badge">{{ _('Current') }}</span>{% endif %}
     <h3 class="card__title">{{ edition.name }}</h3>
     {% if edition.summary %}<p class="card__text">{{ edition.summary }}</p>{% endif %}

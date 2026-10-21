@@ -1,10 +1,12 @@
 from datetime import date
 
 from flask import abort, flash, redirect, render_template, request, url_for
+from flask_babel import gettext as _
 
 from splent_io.splent_feature_editions import editions_bp
 from splent_io.splent_feature_editions.models import Edition
 from splent_framework.decorators.decorators import has_role, role_required
+from splent_framework.rich_text import is_safe_url
 from splent_framework.services.service_locator import service_proxy
 
 # Only the panel's accounts manage editions (the admin dashboard's roles).
@@ -138,6 +140,68 @@ def _dates_decide_current():
     return current is None or not current.is_current
 
 
+def _address_errors(data):
+    """Why the addresses among *data*, the form's values, cannot be stored.
+
+    The image goes into the src of an img on the edition page and its card,
+    and the registration page into the href of the Register button there
+    and on the homepage, so each must be an address is_safe_url accepts:
+    http, https, mailto or a path on this site. A javascript: or data:
+    address would run in the browser of whoever opens the page or clicks
+    the button.
+    """
+    errors = []
+    if not is_safe_url(data.get("image")):
+        errors.append(
+            _(
+                "The image address must start with http:// or https://, or be a "
+                "path on this site."
+            )
+        )
+    if not is_safe_url(data.get("registration_url")):
+        errors.append(
+            _(
+                "The registration address must start with http://, https:// or "
+                "mailto:, or be a path on this site."
+            )
+        )
+    return errors
+
+
+def _form(edition, typed=None):
+    """The form adding an edition, or editing *edition* when given, filled
+    from *typed*, what a refused save sent, when given, and otherwise from
+    what is stored. The controls that say which edition is current are
+    locked for an account that may not say it, as stored."""
+    if edition is None:
+        return render_template(
+            "editions/admin/form.html",
+            edition=None,
+            may_flag_current=_may_flag_current(),
+            typed=typed,
+        )
+    # An account that may not say which edition is current gets the
+    # controls that would say it locked, and is told why.
+    may_flag = _may_flag_current(edition)
+    return render_template(
+        "editions/admin/form.html",
+        edition=edition,
+        may_flag_current=may_flag,
+        lock_published=not may_flag and _published_decides_current(edition),
+        dates_decide_current=not may_flag and _dates_decide_current(),
+        typed=typed,
+    )
+
+
+def _refused(edition, errors):
+    """The form again, for a save that changed nothing: *errors* flashed
+    above it and what was typed still in it, so nothing has to be typed a
+    second time."""
+    for error in errors:
+        flash(error, "danger")
+    return _form(edition, typed=request.form), 400
+
+
 @editions_bp.route("/admin/editions", methods=["GET"])
 @role_required(*PANEL_ROLES)
 def admin_index():
@@ -169,12 +233,13 @@ def admin_new():
         # edition is current, so a flag sent anyway is refused.
         if data["is_current"] and not _may_flag_current():
             abort(403)
+        errors = _address_errors(data)
+        if errors:
+            return _refused(None, errors)
         edition = editions_service.save(None, data)
         flash(f"Added {edition.name}.", "success")
         return redirect(url_for("editions.admin_index"))
-    return render_template(
-        "editions/admin/form.html", edition=None, may_flag_current=_may_flag_current()
-    )
+    return _form(None)
 
 
 @editions_bp.route("/admin/editions/<int:edition_id>/edit", methods=["GET", "POST"])
@@ -191,6 +256,11 @@ def admin_edit(edition_id):
         # a crafted or a stale form, is refused whatever policy decides.
         if not _may_flag_current(edition) and _moves_the_current_edition(edition, data):
             abort(403)
+        # Checked before anything changes, so a refused address leaves the
+        # whole edition as it was.
+        errors = _address_errors(data)
+        if errors:
+            return _refused(edition, errors)
         if data["slug"] and data["slug"] != edition.slug:
             data["slug"] = editions_service.unique_slug(
                 data["slug"], exclude_id=edition.id
@@ -198,16 +268,7 @@ def admin_edit(edition_id):
         editions_service.save(edition, data)
         flash(f"Updated {edition.name}.", "success")
         return redirect(url_for("editions.admin_index"))
-    # An account that may not say which edition is current gets the
-    # controls that would say it locked, and is told why.
-    may_flag = _may_flag_current(edition)
-    return render_template(
-        "editions/admin/form.html",
-        edition=edition,
-        may_flag_current=may_flag,
-        lock_published=not may_flag and _published_decides_current(edition),
-        dates_decide_current=not may_flag and _dates_decide_current(),
-    )
+    return _form(edition)
 
 
 @editions_bp.route("/admin/editions/<int:edition_id>/current", methods=["POST"])

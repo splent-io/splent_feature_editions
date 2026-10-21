@@ -11,7 +11,7 @@
         <h1 class="hero-title">{{ edition.name }}</h1>
         {% if edition.summary %}<p class="hero-subtitle">{{ edition.summary }}</p>{% endif %}
         {% if edition.registration_url and not editions.is_over(edition) %}
-        <p class="hero-actions"><a class="btn btn-primary" href="{{ edition.registration_url }}" target="_blank" rel="noopener">{{ _('Register') }}</a></p>
+        <p class="hero-actions"><a class="btn btn-primary" href="{{ edition.registration_url | safe_url }}" target="_blank" rel="noopener">{{ _('Register') }}</a></p>
         {% endif %}
     </div>
 </section>
@@ -40,7 +40,7 @@
     {% endif %}
 
     {% if edition.image %}
-    <img class="edition-detail__image" src="{{ edition.image }}" alt="" data-lightbox>
+    <img class="edition-detail__image" src="{{ edition.image | safe_url }}" alt="" data-lightbox>
     {% endif %}
     {% if edition.description %}
     {# The description is stored HTML, so it goes through rich_text, which
@@ -59,7 +59,7 @@
         {% for s in speakers %}
         {% if s.member %}
         <a class="edition-speaker" href="{{ s.member.public_url }}">
-            {% if s.member.photo %}<img class="edition-speaker__photo" src="{{ s.member.photo }}" alt="" loading="lazy">{% else %}<span class="edition-speaker__photo edition-speaker__photo--none">{{ s.name[:1] | upper }}</span>{% endif %}
+            {% if s.member.photo %}<img class="edition-speaker__photo" src="{{ s.member.photo | safe_url }}" alt="" loading="lazy">{% else %}<span class="edition-speaker__photo edition-speaker__photo--none">{{ s.name[:1] | upper }}</span>{% endif %}
             <span class="edition-speaker__name">{{ s.member.name }}</span>
             {% if s.member.affiliation %}<span class="edition-speaker__aff">{{ s.member.affiliation }}</span>{% endif %}
         </a>
@@ -118,7 +118,7 @@
     <div class="edition-sponsors">
         {% for s in sponsors %}{% set p = s.partner %}
         {% set tag = 'a' if p.link else 'span' %}
-        <{{ tag }} class="edition-sponsor{{ '' if p.logo_url else ' edition-sponsor--wordmark' }}"{% if p.link %} href="{{ p.link }}" target="_blank" rel="noopener"{% endif %} title="{{ p.name }}">
+        <{{ tag }} class="edition-sponsor{{ '' if p.logo_url else ' edition-sponsor--wordmark' }}"{% if p.link %} href="{{ p.link | safe_url }}" target="_blank" rel="noopener"{% endif %} title="{{ p.name }}">
             {% if p.logo_url %}<img class="edition-sponsor__logo" src="{{ p.logo_url }}" alt="{{ p.name }}" loading="lazy">{% else %}<span class="edition-sponsor__name">{{ p.name }}</span>{% endif %}
         </{{ tag }}>
         {% endfor %}

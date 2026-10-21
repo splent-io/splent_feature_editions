@@ -22,6 +22,16 @@ The description of an edition is stored HTML, and the edition page renders
 it with the framework's `rich_text` filter, which keeps the formatting and
 drops scripts, event handlers and `javascript:` links.
 
+The image of an edition and its registration page are addresses typed in
+the panel, which the pages put in an `src` and in the `href` of the Register
+button. The form refuses an address that is not `http://`, `https://`,
+`mailto:` or a path on the site, `javascript:` and `data:` among them, with
+the reason above the form and what was typed still in it, and saves nothing.
+The pages draw those addresses through the framework's `safe_url` filter,
+and the website of a sponsor and the photo of a speaker, which other
+features store, too, so an address stored before a form checked it points
+nowhere instead of running.
+
 The panel manages the editions at `/admin/editions`. There an edition is
 created, edited, flagged as the current one or deleted, gets its photo
 gallery, posters and sponsors, and adopts the events with no edition dated
