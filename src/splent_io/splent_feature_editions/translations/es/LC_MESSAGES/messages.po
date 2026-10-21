@@ -313,6 +313,28 @@ msgstr "Mientras tanto, echa un vistazo a lo que pasó en la última edición."
 msgid "No events yet."
 msgstr "Todavía no hay eventos."
 
+#: src/splent_io/splent_feature_editions/templates/editions/admin/form.html:32
+msgid ""
+"No published edition is flagged as current, so the site shows the "
+"published one that starts last. Your account does not change which one "
+"that is."
+msgstr ""
+"Ninguna edición publicada está marcada como actual, así que el sitio "
+"muestra la publicada que empieza más tarde. Tu cuenta no puede cambiar "
+"cuál es."
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/form.html:83
+msgid "Your account does not change which edition is current."
+msgstr "Tu cuenta no puede cambiar cuál es la edición actual."
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/form.html:101
+msgid ""
+"Publishing or unpublishing this edition changes which edition is current,"
+" and your account does not change that."
+msgstr ""
+"Publicar esta edición o retirarla cambia cuál es la edición actual, y tu "
+"cuenta no puede cambiarlo."
+
 #~ msgid "Every gallery photo is already in this edition. Upload more in Media."
 #~ msgstr ""
 #~ "Todas las fotos de la galería ya"

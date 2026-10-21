@@ -28,6 +28,9 @@
             <div class="col-md-6">
                 <label class="form-label">Starts on</label>
                 <input name="starts_on" type="date" class="form-control" value="{{ edition.starts_on.isoformat() if edition and edition.starts_on else '' }}">
+                {% if dates_decide_current is defined and dates_decide_current %}
+                <div class="form-text" id="dates-decide-current">{{ _("No published edition is flagged as current, so the site shows the published one that starts last. Your account does not change which one that is.") }}</div>
+                {% endif %}
             </div>
             <div class="col-md-6">
                 <label class="form-label">Ends on</label>
@@ -77,13 +80,26 @@
                     {% endif %}
                     <label class="form-check-label" for="is_current">Current edition</label>
                 </div>
-                <div class="form-text">Drives the homepage hero and the programme page. Only one at a time.{% if not may_flag %} Your account does not change which edition is current.{% endif %}</div>
+                <div class="form-text">Drives the homepage hero and the programme page. Only one at a time.{% if not may_flag %} {{ _("Your account does not change which edition is current.") }}{% endif %}</div>
             </div>
+            {#- lock_published says that publishing or unpublishing this
+                edition would change which edition is current, for an account
+                that may not change that. The box is then shown but not sent,
+                and a hidden field sends it as it is, as for the flag. -#}
+            {%- set published = edition.published if edition else True %}
             <div class="col-md-3">
                 <div class="form-check mt-2">
-                    <input class="form-check-input" type="checkbox" name="published" id="published" {{ 'checked' if (edition.published if edition else True) else '' }}>
+                    {% if lock_published is defined and lock_published %}
+                    {% if published %}<input type="hidden" name="published" value="on">{% endif %}
+                    <input class="form-check-input" type="checkbox" id="published" {{ 'checked' if published else '' }} disabled>
+                    {% else %}
+                    <input class="form-check-input" type="checkbox" name="published" id="published" {{ 'checked' if published else '' }}>
+                    {% endif %}
                     <label class="form-check-label" for="published">Published</label>
                 </div>
+                {% if lock_published is defined and lock_published %}
+                <div class="form-text" id="published-locked">{{ _("Publishing or unpublishing this edition changes which edition is current, and your account does not change that.") }}</div>
+                {% endif %}
             </div>
         </div>
     </div>

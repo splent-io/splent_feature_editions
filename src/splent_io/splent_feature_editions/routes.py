@@ -79,18 +79,48 @@ def edition_form_data(form):
     }
 
 
-def _may_flag_current(edition=None):
-    """Whether the account may say which edition is current.
+def _may(endpoint, edition=None):
+    """Whether the account may open *endpoint*, for *edition* when given.
 
-    Asked as for admin_set_current, the screen that does only that, so an
-    access policy another feature registers for it answers here too, and
-    the form offers the flag to exactly the accounts that screen lets in.
+    Asked as role_required asks it, with the endpoint, so an access policy
+    another feature registers for that screen answers here too, and a
+    button or a control is offered to exactly the accounts the screen lets
+    in.
     """
     return has_role(
         *PANEL_ROLES,
-        endpoint="editions.admin_set_current",
+        endpoint=endpoint,
         view_args={"edition_id": edition.id} if edition is not None else None,
     )
+
+
+def _may_flag_current(edition=None):
+    """Whether the account may say which edition is current, asked as for
+    admin_set_current, the screen that does only that."""
+    return _may("editions.admin_set_current", edition)
+
+
+def _published_decides_current(edition):
+    """Whether publishing or unpublishing *edition* changes which edition
+    is current. The flagged edition is the current one whenever it is
+    published, so for it the answer is always yes. For any other, the
+    service works out what current() would return after the change."""
+    if edition.is_current:
+        return True
+    before = editions_service.current()
+    before_id = before.id if before is not None else None
+    after = editions_service.current_if_saved(
+        edition, {"published": not edition.published}
+    )
+    return (after.id if after is not None else None) != before_id
+
+
+def _dates_decide_current():
+    """Whether the start dates decide which edition is current, as they do
+    while no published edition is flagged and current() falls back to the
+    latest published one."""
+    current = editions_service.current()
+    return current is None or not current.is_current
 
 
 @editions_bp.route("/admin/editions", methods=["GET"])
@@ -139,10 +169,15 @@ def admin_edit(edition_id):
         editions_service.save(edition, data)
         flash(f"Updated {edition.name}.", "success")
         return redirect(url_for("editions.admin_index"))
+    # An account that may not say which edition is current gets the
+    # controls that would say it locked, and is told why.
+    may_flag = _may_flag_current(edition)
     return render_template(
         "editions/admin/form.html",
         edition=edition,
-        may_flag_current=_may_flag_current(edition),
+        may_flag_current=may_flag,
+        lock_published=not may_flag and _published_decides_current(edition),
+        dates_decide_current=not may_flag and _dates_decide_current(),
     )
 
 

@@ -235,3 +235,19 @@ msgstr ""
 msgid "No events yet."
 msgstr ""
 
+#: src/splent_io/splent_feature_editions/templates/editions/admin/form.html:32
+msgid ""
+"No published edition is flagged as current, so the site shows the "
+"published one that starts last. Your account does not change which one "
+"that is."
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/form.html:83
+msgid "Your account does not change which edition is current."
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/form.html:101
+msgid ""
+"Publishing or unpublishing this edition changes which edition is current,"
+" and your account does not change that."
+msgstr ""
