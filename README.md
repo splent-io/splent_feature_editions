@@ -75,11 +75,13 @@ editor of an edition may adopt the events with no edition dated within it,
 and from then on they are the edition's events and its staff manage them.
 That is how an editor brings site-level events into their edition.
 
-The buttons of the editions list that add an edition, set the current one
-or delete one, and the "+ New edition" button of the events admin, are drawn
-only when `has_role`, asked with the endpoint they open, says yes. So an
-access policy that closes one of those screens to an account hides its
-button too, and no button answers 403.
+Every button of the editions list, and the "+ New edition" button of the
+events admin, is drawn only when `has_role`, asked with the endpoint it
+opens, says yes. A button on the row of an edition asks with
+`view_args={"edition_id": ...}` for that edition, as the screen's own gate
+does. So an access policy that closes one of those screens to an account,
+for every edition or for one, hides its button too, and no button answers
+403.
 
 The edit form of an edition offers the current edition flag to the accounts
 that the screen setting the current edition lets in. It asks `has_role`

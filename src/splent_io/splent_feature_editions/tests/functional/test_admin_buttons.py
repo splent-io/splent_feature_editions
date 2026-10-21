@@ -1,11 +1,12 @@
 """A button to an editions screen is drawn for the accounts that screen lets in.
 
-"+ Add edition", "Set current" and the delete button of the editions list,
-and "+ New edition" in the events admin header, ask has_role with the
-endpoint they open, as the screens' own gate does, so an access policy that
-closes one of those screens to an account hides its button too. The views
-are dispatched without the hooks other features run before them and with no
-other feature's policy, so these tests check this feature in any product.
+Every button of the editions list, and "+ New edition" in the events admin
+header, asks has_role with the endpoint it opens, as the screens' own gate
+does, and a button on a row asks about the edition of that row. So an access
+policy that closes one of those screens to an account, for every edition or
+for one, hides its button too. The views are dispatched without the hooks
+other features run before them and with no other feature's policy, so these
+tests check this feature in any product.
 """
 
 from datetime import date
@@ -151,3 +152,51 @@ def test_the_events_header_offers_a_new_edition_to_who_may_add_one(
         buttons.feed(str(events_admin_actions()))
     assert "/admin/editions" in buttons.links
     assert ("/admin/editions/new" in buttons.links) is not refused
+
+
+def _row_buttons(ids, key):
+    """Where the buttons of the row of edition *key* lead, but Set current,
+    which the current edition never has."""
+    edition_id = ids[key]
+    links = {
+        f"/admin/editions/{edition_id}/edit",
+        f"/admin/editions/{edition_id}/photos",
+        f"/admin/editions/{edition_id}/photos?kind=poster",
+        f"/admin/editions/{edition_id}/sponsors",
+    }
+    forms = {
+        f"/admin/editions/{edition_id}/adopt",
+        f"/admin/editions/{edition_id}/delete",
+    }
+    return links, forms
+
+
+@pytest.mark.usefixtures("no_access_policies")
+def test_each_row_asks_about_its_own_edition(test_client):
+    """A policy that closes every screen of edition A, and leaves those of
+    edition B to the roles, hides the buttons of A's row only."""
+    ids = _editions(test_client.application)
+    asked = set()
+
+    def close_edition_a(user, endpoint, view_args):
+        if view_args.get("edition_id") is not None:
+            asked.add(endpoint)
+        return False if view_args.get("edition_id") == ids["A"] else None
+
+    register_access_policy("editions.admin", close_edition_a)
+    buttons = _list(test_client, "staff")
+    links, forms = _row_buttons(ids, "A")
+    assert not links & buttons.links
+    assert not forms & buttons.forms
+    links, forms = _row_buttons(ids, "B")
+    assert links <= buttons.links
+    assert forms <= buttons.forms
+    assert f"/admin/editions/{ids['B']}/current" in buttons.forms
+    assert {
+        "editions.admin_edit",
+        "editions.admin_photos",
+        "editions.admin_sponsors",
+        "editions.admin_adopt",
+        "editions.admin_set_current",
+        "editions.admin_delete",
+    } <= asked
