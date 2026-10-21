@@ -4,7 +4,7 @@ from flask import abort, flash, redirect, render_template, request, url_for
 
 from splent_io.splent_feature_editions import editions_bp
 from splent_io.splent_feature_editions.models import Edition
-from splent_framework.decorators.decorators import role_required
+from splent_framework.decorators.decorators import has_role, role_required
 from splent_framework.services.service_locator import service_proxy
 
 # Only the panel's accounts manage editions (the admin dashboard's roles).
@@ -74,6 +74,20 @@ def _form_to_data(form):
     }
 
 
+def _may_flag_current(edition=None):
+    """Whether the account may say which edition is current.
+
+    Asked as for admin_set_current, the screen that does only that, so an
+    access policy another feature registers for it answers here too, and
+    the form offers the flag to exactly the accounts that screen lets in.
+    """
+    return has_role(
+        *PANEL_ROLES,
+        endpoint="editions.admin_set_current",
+        view_args={"edition_id": edition.id} if edition is not None else None,
+    )
+
+
 @editions_bp.route("/admin/editions", methods=["GET"])
 @role_required(*PANEL_ROLES)
 def admin_index():
@@ -99,7 +113,9 @@ def admin_new():
         edition = editions_service.save(None, data)
         flash(f"Added {edition.name}.", "success")
         return redirect(url_for("editions.admin_index"))
-    return render_template("editions/admin/form.html", edition=None)
+    return render_template(
+        "editions/admin/form.html", edition=None, may_flag_current=_may_flag_current()
+    )
 
 
 @editions_bp.route("/admin/editions/<int:edition_id>/edit", methods=["GET", "POST"])
@@ -118,7 +134,11 @@ def admin_edit(edition_id):
         editions_service.save(edition, data)
         flash(f"Updated {edition.name}.", "success")
         return redirect(url_for("editions.admin_index"))
-    return render_template("editions/admin/form.html", edition=edition)
+    return render_template(
+        "editions/admin/form.html",
+        edition=edition,
+        may_flag_current=_may_flag_current(edition),
+    )
 
 
 @editions_bp.route("/admin/editions/<int:edition_id>/current", methods=["POST"])

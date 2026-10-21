@@ -48,6 +48,12 @@ splent feature:auth set-role someone@example.com staff
 With `splent_feature_edition_staff` installed, give the person a role in an
 edition instead (see that feature).
 
+The edit form of an edition offers the current edition flag to the accounts
+that the screen setting the current edition lets in. It asks `has_role`
+about `editions.admin_set_current`, so an access policy for that screen
+decides here too. Anyone else sees the flag without being able to change
+it, and saving the form keeps the flag as it is.
+
 ## Use it in a product
 
 ```bash

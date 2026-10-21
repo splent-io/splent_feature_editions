@@ -61,12 +61,23 @@
                 <input name="registration_url" type="url" class="form-control" value="{{ edition.registration_url if edition else '' }}" placeholder="https://forms.example/register">
                 <div class="form-text">Where visitors sign up. Empty hides the Register button.</div>
             </div>
+            {#- may_flag_current says whether the account may change which
+                edition is current. When it may not, the flag is shown but not
+                sent, and a hidden field sends it as it is, so the save keeps
+                it. A view that does not say keeps the checkbox open. -#}
+            {%- set may_flag = may_flag_current if may_flag_current is defined else true %}
+            {%- set is_current = edition and edition.is_current %}
             <div class="col-md-3">
                 <div class="form-check mt-2">
-                    <input class="form-check-input" type="checkbox" name="is_current" id="is_current" {{ 'checked' if edition and edition.is_current else '' }}>
+                    {% if may_flag %}
+                    <input class="form-check-input" type="checkbox" name="is_current" id="is_current" {{ 'checked' if is_current else '' }}>
+                    {% else %}
+                    {% if is_current %}<input type="hidden" name="is_current" value="on">{% endif %}
+                    <input class="form-check-input" type="checkbox" id="is_current" {{ 'checked' if is_current else '' }} disabled>
+                    {% endif %}
                     <label class="form-check-label" for="is_current">Current edition</label>
                 </div>
-                <div class="form-text">Drives the homepage hero and the programme page. Only one at a time.</div>
+                <div class="form-text">Drives the homepage hero and the programme page. Only one at a time.{% if not may_flag %} Your account does not change which edition is current.{% endif %}</div>
             </div>
             <div class="col-md-3">
                 <div class="form-check mt-2">
