@@ -124,11 +124,20 @@ feature that checks the save first, as `splent_feature_edition_staff` does,
 may answer it its own way. A save sent back to the form, by this view or by
 such a feature, says why above the form.
 
+A new edition can become current by its dates alone, when no published
+edition is flagged and it is published and starts last. So the form adding
+an edition, for an account that may not set the current edition, works out
+whether the new edition would be current, and if so saves nothing and sends
+the save back to the form with the reason. A draft is always saved, and so
+is an edition added while a published edition is flagged.
+
 `EditionsService.current_if_saved(edition, data)` answers which edition
 would be current were the edition saved with the form's values, from the
-query `current()` runs and with nothing saved. `edition_form_data(form)` in
-`routes.py` reads the form as the view saves it. Both are public, so a
-feature that checks a save before the view runs reads it as this feature
+query `current()` runs and with nothing saved, and
+`EditionsService.current_moves_if_added(data)` whether a new edition saved
+with them would make another edition current. `edition_form_data(form)` in
+`routes.py` reads the form as the view saves it. All three are public, so
+a feature that checks a save before the view runs reads it as this feature
 does.
 
 ## Use it in a product

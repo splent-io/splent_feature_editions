@@ -87,6 +87,41 @@ class EditionsService(BaseService):
             savepoint.rollback()
             db.session.expire_all()
 
+    def current_moves_if_added(self, data: dict) -> bool:
+        """Whether current() would return another edition were a new edition
+        saved with *data*, the new edition form's values, with nothing
+        saved.
+
+        As in current_if_saved, the new edition is written inside a
+        savepoint with the values current() reads (CURRENT_FIELDS) and the
+        columns a row needs, keeping the flag exclusive as save() does,
+        current() is asked before and inside it, and the savepoint is rolled
+        back, so the answer comes from the query current() runs. A new
+        edition that is neither flagged nor published never moves it, and
+        is answered without the savepoint. A missing "published" counts as
+        published, the column's default.
+        """
+        if not data.get("is_current") and not data.get("published", True):
+            return False
+        before = self.current()
+        before_id = before.id if before is not None else None
+        edition = Edition(
+            name=data.get("name") or "",
+            slug=self.unique_slug(data.get("slug") or data.get("name") or ""),
+            **{key: data[key] for key in self.CURRENT_FIELDS if key in data},
+        )
+        savepoint = db.session.begin_nested()
+        try:
+            db.session.add(edition)
+            db.session.flush()
+            if edition.is_current:
+                self.repository.clear_current(except_id=edition.id)
+            after = self.current()
+            return (after.id if after is not None else None) != before_id
+        finally:
+            savepoint.rollback()
+            db.session.expire_all()
+
     def past(self, current=None):
         """Published editions other than the current one, newest first."""
         current = current or self.current()

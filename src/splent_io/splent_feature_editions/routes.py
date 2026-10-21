@@ -231,11 +231,27 @@ def admin_new():
             return redirect(url_for("editions.admin_new"))
         # The form locks the flag for an account that may not say which
         # edition is current, so a flag sent anyway is refused.
-        if data["is_current"] and not _may_flag_current():
+        may_flag = _may_flag_current()
+        if data["is_current"] and not may_flag:
             abort(403)
         errors = _address_errors(data)
         if errors:
             return _refused(None, errors)
+        # With no published edition flagged, the published one that starts
+        # last is current, so a new one can take over by its dates alone.
+        # The service works out whether it would, saving nothing, and the
+        # save goes back to the form with the reason, as a save of the edit
+        # form that would move the current edition does.
+        if not may_flag and editions_service.current_moves_if_added(data):
+            flash(
+                _(
+                    "Nothing was saved. Published as it is, this edition would "
+                    "be the current one, and your account does not change "
+                    "which edition is current. Save it as a draft instead."
+                ),
+                "danger",
+            )
+            return redirect(url_for("editions.admin_new"))
         edition = editions_service.save(None, data)
         flash(f"Added {edition.name}.", "success")
         return redirect(url_for("editions.admin_index"))

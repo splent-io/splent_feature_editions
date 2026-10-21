@@ -352,6 +352,16 @@ msgstr ""
 "La dirección de inscripción tiene que empezar por http://, https:// o "
 "mailto:, o ser una ruta de este sitio."
 
+#: src/splent_io/splent_feature_editions/routes.py:247
+msgid ""
+"Nothing was saved. Published as it is, this edition would be the current "
+"one, and your account does not change which edition is current. Save it "
+"as a draft instead."
+msgstr ""
+"No se ha guardado nada. Publicada tal como está, esta edición sería la "
+"actual, y tu cuenta no puede cambiar cuál es la edición actual. Guárdala "
+"como borrador."
+
 #~ msgid "Every gallery photo is already in this edition. Upload more in Media."
 #~ msgstr ""
 #~ "Todas las fotos de la galería ya"

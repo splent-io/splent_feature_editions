@@ -340,3 +340,10 @@ msgid ""
 "The registration address must start with http://, https:// or mailto:, or"
 " be a path on this site."
 msgstr ""
+
+#: src/splent_io/splent_feature_editions/routes.py:247
+msgid ""
+"Nothing was saved. Published as it is, this edition would be the current "
+"one, and your account does not change which edition is current. Save it "
+"as a draft instead."
+msgstr ""
