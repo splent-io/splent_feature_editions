@@ -68,7 +68,12 @@ class EditionsService(BaseService):
             for key in self.CURRENT_FIELDS
             if key in data and getattr(edition, key) != data[key]
         }
-        if not changes:
+        # Nothing current() reads changes, and save() clears no other flag
+        # unless the edition is flagged, so the answer is current() as it
+        # stands. A flagged edition still goes through the savepoint, since
+        # saving it clears every other flag, which moves the current edition
+        # when another flagged edition is the one current() returns.
+        if not changes and not edition.is_current:
             return self.current()
         savepoint = db.session.begin_nested()
         try:

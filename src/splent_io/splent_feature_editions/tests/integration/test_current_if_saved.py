@@ -130,6 +130,27 @@ def test_the_number_breaks_a_tie_of_start_dates(test_client):
         assert service.current().id == b_id
 
 
+@pytest.mark.parametrize("change", [{}, {"name": "Renamed"}], ids=["as is", "renamed"])
+def test_saving_one_of_two_flagged_editions(test_client, change):
+    """Data written outside the form can leave two editions flagged, and
+    current() returns the one stored last. Saving the other clears that
+    flag, as save() keeps the flag exclusive, so the answer is the edition
+    saved, with nothing it reads changed."""
+    with test_client.application.app_context():
+        service = EditionsService()
+        a_id = _edition("A", 2080, is_current=True).id
+        b_id = _edition("B", 2081, is_current=True).id
+        db.session.remove()
+        a = db.session.get(Edition, a_id)
+        assert service.current().id == b_id
+        assert service.current_if_saved(a, change).id == a_id
+        assert service.current().id == b_id
+        assert _stored(b_id)["is_current"] is True
+        # The save itself does what the answer said.
+        service.save(db.session.get(Edition, a_id), change)
+        assert service.current().id == a_id
+
+
 def test_publishing_a_draft_that_starts_last(test_client):
     with test_client.application.app_context():
         service = EditionsService()
