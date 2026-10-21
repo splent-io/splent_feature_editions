@@ -159,3 +159,43 @@ def test_the_events_form_draws_what_the_selector_offers(test_client, listener):
     options.feed(str(html))
     assert set(options.values) == expected
     assert len(options.values) == len(expected)
+
+
+def _raises(sender, **kwargs):
+    raise RuntimeError("the listener broke")
+
+
+@pytest.mark.usefixtures("no_listeners")
+@pytest.mark.parametrize("role", ["staff", "admin"])
+@pytest.mark.parametrize("edition", [None, "A"])
+def test_a_listener_that_raises_is_logged_and_narrows_nothing(
+    test_client, caplog, role, edition
+):
+    """The selector offers what it offers with no listener, so the site
+    administrator keeps every choice and the event its own edition."""
+    from splent_io.splent_feature_editions.hooks import event_edition_field
+
+    app = test_client.application
+    ids = _editions(app)
+    with app.app_context():
+        user_id = (
+            UserRepository()
+            .create(
+                email=f"raises-{role}-editions@example.com",
+                password="analytical",
+                active=True,
+                role=role,
+            )
+            .id
+        )
+    event = SimpleNamespace(edition_id=ids[edition] if edition else None)
+    with app.test_request_context():
+        login_user(db.session.get(User, user_id))
+        with event_edition_choices.connected_to(_raises):
+            html = event_edition_field(event)
+    options = _Options()
+    options.feed(str(html))
+    assert options.values == ["", str(ids["B"]), str(ids["A"])]
+    failures = [r for r in caplog.records if r.exc_info and r.levelname == "ERROR"]
+    assert len(failures) == 1
+    assert "the listener broke" in str(failures[0].exc_info[1])

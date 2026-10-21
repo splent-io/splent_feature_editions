@@ -66,15 +66,33 @@ class EditionsContext:
     def event_choices(self, event=None):
         """What the events form offers the signed-in account as the edition
         of *event*: None for "No edition", then editions, as narrowed for
-        that account (EditionsService.event_choices). Nothing when they
-        cannot be read, so the form offers no destination by mistake."""
-        try:
-            from flask_login import current_user
+        that account (EditionsService.event_choices).
 
+        When narrowing fails, a listener of ``event-edition-choices`` that
+        raises for instance, the error is logged and the selector offers
+        what it offers with no listener, "No edition" and every edition, so
+        the site administrator keeps every choice and a narrowing feature
+        still checks the save. Nothing when the editions themselves cannot
+        be read, so the form offers no destination by mistake."""
+        from flask import current_app
+        from flask_login import current_user
+
+        try:
             return self._service.event_choices(
                 current_user._get_current_object(), event
             )
         except Exception:
+            current_app.logger.exception(
+                "The edition selector of the events form could not be "
+                "narrowed; it offers every edition"
+            )
+        try:
+            return [None, *self._service.list_all()]
+        except Exception:
+            current_app.logger.exception(
+                "The edition selector of the events form could not read "
+                "the editions; it offers none"
+            )
             return []
 
     def name_of(self, edition_id):
