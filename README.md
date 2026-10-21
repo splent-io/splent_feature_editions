@@ -20,7 +20,8 @@ slots events opens, so this feature copies none of its templates.
 
 The panel manages the editions at `/admin/editions`. There an edition is
 created, edited, flagged as the current one or deleted, gets its photo
-gallery, posters and sponsors, and adopts the events dated within it.
+gallery, posters and sponsors, and adopts the events with no edition dated
+within it.
 
 The events form gets an edition selector, which offers "No edition" and
 every edition. Before it is drawn, this feature sends the
@@ -56,7 +57,12 @@ splent feature:auth set-role someone@example.com staff
 ```
 
 With `splent_feature_edition_staff` installed, give the person a role in an
-edition instead (see that feature).
+edition instead (see that feature). There, taking events out of the site
+level, where an event with no edition sits, or into it belongs to the site
+administrator, with adopting events as the one deliberate exception. The
+editor of an edition may adopt the events with no edition dated within it,
+and from then on they are the edition's events and its staff manage them.
+That is how an editor brings site-level events into their edition.
 
 The edit form of an edition offers the current edition flag to the accounts
 that the screen setting the current edition lets in. It asks `has_role`
