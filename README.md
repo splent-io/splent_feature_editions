@@ -31,7 +31,14 @@ this one knowing about it. A listener returns the choices it allows, or None
 to have no say, and the selector keeps what every listener allows. The
 edition the event is in already always stays, so the form never moves an
 event by leaving its edition out. `splent_feature_edition_staff` listens
-there.
+there. When narrowing fails, a listener that raises for instance, the error
+is logged and the selector offers what it offers with no listener, "No
+edition" and every edition, so the site administrator keeps every choice,
+and a feature that narrows the selector still checks the save.
+
+This feature does not depend on `splent_feature_edition_staff` and works
+the same without it. It only sends the signal and asks `has_role`, so
+nobody has to listen or register a policy.
 
 ## Access
 
@@ -64,11 +71,38 @@ editor of an edition may adopt the events with no edition dated within it,
 and from then on they are the edition's events and its staff manage them.
 That is how an editor brings site-level events into their edition.
 
+The buttons of the editions list that add an edition, set the current one
+or delete one, and the "+ New edition" button of the events admin, are drawn
+only when `has_role`, asked with the endpoint they open, says yes. So an
+access policy that closes one of those screens to an account hides its
+button too, and no button answers 403.
+
 The edit form of an edition offers the current edition flag to the accounts
 that the screen setting the current edition lets in. It asks `has_role`
 about `editions.admin_set_current`, so an access policy for that screen
 decides here too. Anyone else sees the flag without being able to change
-it, and saving the form keeps the flag as it is.
+it, and a hidden field sends the flag as it was when the form was drawn, so
+saving the form keeps it. A stale form, drawn before someone else moved the
+flag, sends the old flag. `splent_feature_edition_staff` refuses such a save
+with 403 instead of putting the flag back, and reloading the form shows the
+flag as it is now.
+
+The site shows the flagged edition as current while it is published, and
+otherwise the published edition that starts last. So the same accounts get
+the Published box locked where publishing or unpublishing the edition would
+change which edition is current, with a hidden field that sends it as it is
+and a line under it that says why. That is always the case for the flagged
+edition, and otherwise for the published edition that starts last and for a
+draft that starts after it. When no published edition is flagged, the form
+also tells them under the start date that the dates decide which edition is
+current.
+
+`EditionsService.current_if_saved(edition, data)` answers which edition
+would be current were the edition saved with the form's values, from the
+query `current()` runs and with nothing saved. `edition_form_data(form)` in
+`routes.py` reads the form as the view saves it. Both are public, so a
+feature that checks a save before the view runs reads it as this feature
+does.
 
 ## Use it in a product
 
@@ -92,3 +126,7 @@ splent feature:release splent_feature_editions
 
 The first command rehearses the release and changes nothing. The second
 publishes it to the git forge and to PyPI, and a PyPI version is permanent.
+
+`splent_feature_edition_staff` needs the version of this feature that sends
+`event-edition-choices` and has `current_if_saved`, so when both change,
+release this one first.
