@@ -43,7 +43,9 @@
     <img class="edition-detail__image" src="{{ edition.image }}" alt="" data-lightbox>
     {% endif %}
     {% if edition.description %}
-    <div class="prose">{{ edition.description | safe }}</div>
+    {# The description is stored HTML, so it goes through rich_text, which
+        keeps the formatting and drops scripts, handlers and unsafe links. #}
+    <div class="prose">{{ edition.description | rich_text }}</div>
     {% endif %}
 
     {% if programme %}

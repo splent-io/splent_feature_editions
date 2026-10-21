@@ -18,6 +18,10 @@ edition, `/events` becomes that edition's programme and the home page hero
 shows its dates, venue and registration link. All of it goes through the
 slots events opens, so this feature copies none of its templates.
 
+The description of an edition is stored HTML, and the edition page renders
+it with the framework's `rich_text` filter, which keeps the formatting and
+drops scripts, event handlers and `javascript:` links.
+
 The panel manages the editions at `/admin/editions`. There an edition is
 created, edited, flagged as the current one or deleted, gets its photo
 gallery, posters and sponsors, and adopts the events with no edition dated
