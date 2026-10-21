@@ -115,6 +115,21 @@ def _published_decides_current(edition):
     return (after.id if after is not None else None) != before_id
 
 
+def _id(edition):
+    return edition.id if edition is not None else None
+
+
+def _moves_the_current_edition(edition, data):
+    """Whether saving *data*, the edit form's values, into *edition* says
+    which edition is current: a flag other than the edition's own, or any
+    other change after which current() returns another edition, which the
+    service works out without saving anything."""
+    if data["is_current"] != bool(edition.is_current):
+        return True
+    before = _id(editions_service.current())
+    return _id(editions_service.current_if_saved(edition, data)) != before
+
+
 def _dates_decide_current():
     """Whether the start dates decide which edition is current, as they do
     while no published edition is flagged and current() falls back to the
@@ -150,6 +165,10 @@ def admin_new():
         if not data["name"]:
             flash("Name is required.", "danger")
             return redirect(url_for("editions.admin_new"))
+        # The form locks the flag for an account that may not say which
+        # edition is current, so a flag sent anyway is refused.
+        if data["is_current"] and not _may_flag_current():
+            abort(403)
         edition = editions_service.save(None, data)
         flash(f"Added {edition.name}.", "success")
         return redirect(url_for("editions.admin_index"))
@@ -167,6 +186,11 @@ def admin_edit(edition_id):
         if not data["name"]:
             flash("Name is required.", "danger")
             return redirect(url_for("editions.admin_edit", edition_id=edition_id))
+        # The form locks what would say which edition is current for an
+        # account that may not say it, so a save that says it anyway, from
+        # a crafted or a stale form, is refused whatever policy decides.
+        if not _may_flag_current(edition) and _moves_the_current_edition(edition, data):
+            abort(403)
         if data["slug"] and data["slug"] != edition.slug:
             data["slug"] = editions_service.unique_slug(
                 data["slug"], exclude_id=edition.id

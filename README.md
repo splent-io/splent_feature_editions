@@ -87,9 +87,11 @@ about `editions.admin_set_current`, so an access policy for that screen
 decides here too. Anyone else sees the flag without being able to change
 it, and a hidden field sends the flag as it was when the form was drawn, so
 saving the form keeps it. A stale form, drawn before someone else moved the
-flag, sends the old flag. `splent_feature_edition_staff` refuses such a save
-with 403 instead of putting the flag back, and reloading the form shows the
-flag as it is now.
+flag, sends the old flag, and a crafted one may send any. The view refuses
+such a save from those accounts with 403 and saves nothing of it, instead of
+putting the flag back, and reloading the form shows the flag as it is now.
+The form adding an edition locks the flag the same way, and a new edition
+sent with the flag by such an account gets 403 too.
 
 The site shows the flagged edition as current while it is published, and
 otherwise the published edition that starts last. So the same accounts get
@@ -99,7 +101,10 @@ and a line under it that says why. That is always the case for the flagged
 edition, and otherwise for the published edition that starts last and for a
 draft that starts after it. When no published edition is flagged, the form
 also tells them under the start date that the dates decide which edition is
-current.
+current. Whatever the form sends, the view refuses with 403 a save by those
+accounts after which `current()` would return another edition, so the rule
+holds with any access policy, and a feature that checks the save first, as
+`splent_feature_edition_staff` does, may answer it its own way.
 
 `EditionsService.current_if_saved(edition, data)` answers which edition
 would be current were the edition saved with the form's values, from the
