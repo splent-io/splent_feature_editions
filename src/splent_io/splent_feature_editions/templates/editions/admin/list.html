@@ -8,7 +8,12 @@
         <h1 class="h3 mb-0">Editions</h1>
         <p class="text-muted mb-0">Each instalment of the event. The current one drives the homepage and the programme page; the rest form the archive.</p>
     </div>
+    {#- may_add, may_set_current and may_delete say which of the buttons
+        below the account may use, asked of the screens they open, so none
+        answers 403. -#}
+    {% if may_add %}
     <a href="{{ url_for('editions.admin_new') }}" class="btn btn-primary">+ Add edition</a>
+    {% endif %}
 </div>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
@@ -43,7 +48,7 @@
                     </td>
                     <td class="text-center">{{ counts.get(e.id, 0) }}</td>
                     <td class="text-end text-nowrap">
-                        {% if e is not sameas current %}
+                        {% if e is not sameas current and may_set_current.get(e.id) %}
                         <form method="POST" action="{{ url_for('editions.admin_set_current', edition_id=e.id) }}" class="d-inline">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button class="btn btn-sm btn-outline-secondary" type="submit" title="Make this the current edition">Set current</button>
@@ -59,10 +64,12 @@
                         <a href="{{ url_for('editions.admin_photos', edition_id=e.id, kind='poster') }}" class="btn btn-sm btn-outline-secondary" title="Edit this edition's posters">Posters</a>
                         <a href="{{ url_for('editions.admin_sponsors', edition_id=e.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit this edition's sponsors">Sponsors</a>
                         <a href="{{ url_for('editions.admin_edit', edition_id=e.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        {% if may_delete.get(e.id) %}
                         <form method="POST" action="{{ url_for('editions.admin_delete', edition_id=e.id) }}" class="d-inline" onsubmit="return confirm('Remove {{ e.name }}? Its events are kept.')">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
                         </form>
+                        {% endif %}
                     </td>
                 </tr>
                 {% else %}

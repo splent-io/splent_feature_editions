@@ -129,11 +129,16 @@ def admin_index():
     editions = editions_service.list_all()
     current = editions_service.current()
     counts = {e.id: editions_service.event_count(e) for e in editions}
+    # The buttons of the screens a policy may close to the account are drawn
+    # only for the accounts those screens let in.
     return render_template(
         "editions/admin/list.html",
         editions=editions,
         current=current,
         counts=counts,
+        may_add=_may("editions.admin_new"),
+        may_set_current={e.id: _may("editions.admin_set_current", e) for e in editions},
+        may_delete={e.id: _may("editions.admin_delete", e) for e in editions},
     )
 
 

@@ -18,7 +18,8 @@ instead of copies of its templates:
   installing the feature and creating the first edition.
 * ``events.detail.before_meta``: the edition an event belongs to, linking to
   that edition's page.
-* ``events.admin.list.actions``: buttons to the editions screens.
+* ``events.admin.list.actions``: buttons to the editions screens, each for
+  the accounts its screen lets in.
 * ``events.admin.list.event_meta``: the edition of each event as a badge.
 * ``events.admin.form.fields``: the edition selector.
 """
@@ -132,7 +133,13 @@ def event_edition(event):
 
 
 def events_admin_actions():
-    return _render("events_admin_actions.html")
+    """The buttons to the editions screens. The one that adds an edition is
+    drawn for the accounts that screen lets in, asked with its endpoint so
+    an access policy for it answers here too."""
+    return _render(
+        "events_admin_actions.html",
+        may_add_edition=has_role(*PANEL_ROLES, endpoint="editions.admin_new"),
+    )
 
 
 def event_edition_badge(event):
