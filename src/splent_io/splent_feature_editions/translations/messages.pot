@@ -347,3 +347,8 @@ msgid ""
 "one, and your account does not change which edition is current. Save it "
 "as a draft instead."
 msgstr ""
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/list.html:81
+#, python-format
+msgid "Remove %(name)s? Its events are kept."
+msgstr ""

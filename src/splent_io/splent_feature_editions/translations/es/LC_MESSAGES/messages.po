@@ -362,6 +362,11 @@ msgstr ""
 "actual, y tu cuenta no puede cambiar cuál es la edición actual. Guárdala "
 "como borrador."
 
+#: src/splent_io/splent_feature_editions/templates/editions/admin/list.html:81
+#, python-format
+msgid "Remove %(name)s? Its events are kept."
+msgstr "¿Quitar %(name)s? Sus eventos se conservan."
+
 #~ msgid "Every gallery photo is already in this edition. Upload more in Media."
 #~ msgstr ""
 #~ "Todas las fotos de la galería ya"

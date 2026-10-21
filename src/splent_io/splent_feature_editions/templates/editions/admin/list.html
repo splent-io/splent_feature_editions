@@ -73,9 +73,12 @@
                         <a href="{{ url_for('editions.admin_edit', edition_id=e.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
                         {% endif %}
                         {% if may('editions.admin_delete', e) %}
-                        {# The name goes into the script as JSON, inside single
-                            quotes, so a quote in it cannot end the string. #}
-                        <form method="POST" action="{{ url_for('editions.admin_delete', edition_id=e.id) }}" class="d-inline" onsubmit='return confirm({{ "Remove %s? Its events are kept." | format(e.name) | tojson }})'>
+                        {#- The question is translated, and the name goes into
+                            it escaped. striptags gives the plain text back,
+                            the name as it is written, and tojson writes it
+                            into the script as one string, inside single
+                            quotes, so no quote in it can end the string. -#}
+                        <form method="POST" action="{{ url_for('editions.admin_delete', edition_id=e.id) }}" class="d-inline" onsubmit='return confirm({{ _("Remove %(name)s? Its events are kept.", name=e.name) | striptags | tojson }})'>
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
                         </form>
