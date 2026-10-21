@@ -44,7 +44,7 @@ models     = ["Edition", "EditionPhoto", "EditionSponsor"]
 commands   = ["hello"]
 hooks      = ["events.admin.form.fields", "events.admin.list.actions", "events.admin.list.event_meta", "events.detail.before_meta", "events.list.content", "events.list.hero", "events.list.title", "home.hero", "home.section", "layout.authenticated_sidebar"]
 services   = ["EditionsService"]
-signals    = []
+signals    = ["event-edition-choices"]
 translations = ["en", "es"]
 docker     = []
 

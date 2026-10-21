@@ -63,6 +63,20 @@ class EditionsContext:
         except Exception:
             return []
 
+    def event_choices(self, event=None):
+        """What the events form offers the signed-in account as the edition
+        of *event*: None for "No edition", then editions, as narrowed for
+        that account (EditionsService.event_choices). Nothing when they
+        cannot be read, so the form offers no destination by mistake."""
+        try:
+            from flask_login import current_user
+
+            return self._service.event_choices(
+                current_user._get_current_object(), event
+            )
+        except Exception:
+            return []
+
     def name_of(self, edition_id):
         """Edition name by id, resolved once per request (admin lists)."""
         if not edition_id:

@@ -22,6 +22,16 @@ The panel manages the editions at `/admin/editions`. There an edition is
 created, edited, flagged as the current one or deleted, gets its photo
 gallery, posters and sponsors, and adopts the events dated within it.
 
+The events form gets an edition selector, which offers "No edition" and
+every edition. Before it is drawn, this feature sends the
+`event-edition-choices` signal with the account, the choices and the event,
+so another feature may narrow what the selector offers that account without
+this one knowing about it. A listener returns the choices it allows, or None
+to have no say, and the selector keeps what every listener allows. The
+edition the event is in already always stays, so the form never moves an
+event by leaving its edition out. `splent_feature_edition_staff` listens
+there.
+
 ## Access
 
 The screens of this feature under `/admin/editions` open for the accounts

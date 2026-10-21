@@ -16,6 +16,12 @@ from splent_io.splent_feature_editions.repositories import EditionsRepository
 from splent_io.splent_feature_events.models import Event
 
 
+def _choice_key(choice):
+    """An edition of the events form's selector by its id, and "No edition"
+    (None) as None, so a listener may answer with editions or with ids."""
+    return getattr(choice, "id", choice)
+
+
 class EditionsService(BaseService):
     def __init__(self):
         super().__init__(EditionsRepository())
@@ -269,6 +275,24 @@ class EditionsService(BaseService):
         """The edition an event belongs to, or None."""
         edition_id = getattr(event, "edition_id", None)
         return self.repository.get_by_id(edition_id) if edition_id else None
+
+    def event_choices(self, user, event=None) -> list:
+        """What the events form offers *user* as the edition of *event*,
+        None when adding one: None for "No edition", then every edition, as
+        narrowed by the listeners of ``event-edition-choices`` (signals.py).
+        The edition *event* is in already always stays."""
+        from splent_io.splent_feature_editions.signals import event_edition_choices
+
+        choices = [None, *self.list_all()]
+        allowed = {_choice_key(choice) for choice in choices}
+        for _, answer in event_edition_choices.send(
+            None, user=user, choices=list(choices), event=event
+        ):
+            if answer is not None:
+                allowed &= {_choice_key(choice) for choice in answer}
+        if event is not None:
+            allowed.add(getattr(event, "edition_id", None))
+        return [choice for choice in choices if _choice_key(choice) in allowed]
 
     def adopt_events(self, edition) -> int:
         """Attach every event dated inside the edition's range that has no

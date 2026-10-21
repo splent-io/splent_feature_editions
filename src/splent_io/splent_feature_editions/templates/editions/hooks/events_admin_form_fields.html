@@ -1,12 +1,17 @@
 {#- events.admin.form.fields: the edition selector. The events admin route
     maps the form by model columns, so edition_id is saved with no route
-    change. Expects `event` (None when adding one). -#}
+    change. Expects `event` (None when adding one). It offers what
+    editions.event_choices allows the account, None standing for "No
+    edition" (see signals.py). -#}
 <div class="col-md-12">
     <label class="form-label">Edition</label>
     <select name="edition_id" class="form-select">
+        {% for ed in editions.event_choices(event) %}
+        {% if ed is none %}
         <option value="">No edition</option>
-        {% for ed in editions.all %}
+        {% else %}
         <option value="{{ ed.id }}" {{ 'selected' if event and event.edition_id == ed.id else '' }}>{{ ed.name }}{% if not ed.published %} (draft){% endif %}</option>
+        {% endif %}
         {% endfor %}
     </select>
     <div class="form-text">The instalment this activity belongs to. Manage editions in their own screen.</div>
