@@ -238,7 +238,8 @@ msgstr ""
 #: src/splent_io/splent_feature_editions/templates/editions/admin/form.html:32
 msgid ""
 "No published edition is flagged as current, so the site shows the "
-"published one that starts last. Your account does not change which one "
+"published one that starts last, and of two that start on the same day "
+"the one with the higher number. Your account does not change which one "
 "that is."
 msgstr ""
 

@@ -158,3 +158,61 @@ def test_an_account_that_sets_the_current_edition_gets_no_lock(test_client, role
     assert form.checkbox.get("name") == "published"
     assert form.hidden is None
     assert not {"published-locked", "dates-decide-current"} & form.ids
+
+
+class _Note(HTMLParser):
+    """The text of the line that says the dates decide the current edition."""
+
+    def __init__(self):
+        super().__init__()
+        self.depth = 0
+        self.text = ""
+
+    def handle_starttag(self, tag, attrs):
+        if self.depth:
+            self.depth += 1
+        elif dict(attrs).get("id") == "dates-decide-current":
+            self.depth = 1
+
+    def handle_endtag(self, tag):
+        if self.depth:
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if self.depth:
+            self.text += data
+
+
+@pytest.mark.usefixtures("no_access_policies")
+def test_the_dates_note_names_the_number_that_breaks_a_tie(test_client):
+    """Of two published editions that start on the same day, the one with
+    the higher number is current, and the note under the start date says so,
+    in the language the page is drawn in."""
+    from flask_babel import gettext
+
+    register_access_policy("editions.admin", _refuse_setting_the_current_edition)
+    app = test_client.application
+    ids = _editions(app, dict(year=2080), {})
+    with app.app_context():
+        user_id = (
+            UserRepository()
+            .create(
+                email="note-staff-editions@example.com",
+                password="analytical",
+                active=True,
+                role="staff",
+            )
+            .id
+        )
+    with app.test_request_context(f"/admin/editions/{ids['A']}/edit"):
+        login_user(db.session.get(User, user_id))
+        response = app.make_response(app.dispatch_request())
+        expected = gettext(
+            "No published edition is flagged as current, so the site shows the "
+            "published one that starts last, and of two that start on the same "
+            "day the one with the higher number. Your account does not change "
+            "which one that is."
+        )
+    note = _Note()
+    note.feed(response.get_data(as_text=True))
+    assert note.text.strip() == expected

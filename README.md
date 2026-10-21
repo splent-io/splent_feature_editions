@@ -95,18 +95,24 @@ putting the flag back, and reloading the form shows the flag as it is now.
 The form adding an edition locks the flag the same way, and a new edition
 sent with the flag by such an account gets 403 too.
 
-The site shows the flagged edition as current while it is published, and
-otherwise the published edition that starts last. So the same accounts get
-the Published box locked where publishing or unpublishing the edition would
-change which edition is current, with a hidden field that sends it as it is
-and a line under it that says why. That is always the case for the flagged
-edition, and otherwise for the published edition that starts last and for a
-draft that starts after it. When no published edition is flagged, the form
-also tells them under the start date that the dates decide which edition is
-current. Whatever the form sends, the view refuses with 403 a save by those
-accounts after which `current()` would return another edition, so the rule
-holds with any access policy, and a feature that checks the save first, as
-`splent_feature_edition_staff` does, may answer it its own way.
+The site shows the flagged edition as current while it is published. When no
+published edition is flagged, it shows the published edition that starts
+last, of two that start on the same day the one with the higher number, and
+of two with the same number too the one stored last. Data written outside
+the form can leave two published editions flagged, and the site then shows
+the one stored last. So the accounts that may not set the current edition
+get the Published box locked where publishing or unpublishing the edition
+would change which edition is current, with a hidden field that sends it as
+it is and a line under it that says why. That is always the case for the
+flagged edition, and otherwise for the published edition that starts last
+and for a draft that starts after it. When no published edition is flagged,
+the form also tells them under the start date that the dates, and the number
+on a tie, decide which edition is current. Whatever the form sends, the view
+refuses with 403 a save by those accounts after which `current()` would
+return another edition, so the rule holds with any access policy, and a
+feature that checks the save first, as `splent_feature_edition_staff` does,
+may answer it its own way. A save sent back to the form, by this view or by
+such a feature, says why above the form.
 
 `EditionsService.current_if_saved(edition, data)` answers which edition
 would be current were the edition saved with the form's values, from the
