@@ -65,7 +65,9 @@
                         <a href="{{ url_for('editions.admin_sponsors', edition_id=e.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit this edition's sponsors">Sponsors</a>
                         <a href="{{ url_for('editions.admin_edit', edition_id=e.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
                         {% if may_delete.get(e.id) %}
-                        <form method="POST" action="{{ url_for('editions.admin_delete', edition_id=e.id) }}" class="d-inline" onsubmit="return confirm('Remove {{ e.name }}? Its events are kept.')">
+                        {# The name goes into the script as JSON, inside single
+                            quotes, so a quote in it cannot end the string. #}
+                        <form method="POST" action="{{ url_for('editions.admin_delete', edition_id=e.id) }}" class="d-inline" onsubmit='return confirm({{ "Remove %s? Its events are kept." | format(e.name) | tojson }})'>
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
                         </form>
