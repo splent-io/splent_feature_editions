@@ -8,6 +8,7 @@ from splent_io.splent_feature_editions.models import Edition
 from splent_framework.decorators.decorators import has_role, role_required
 from splent_framework.rich_text import is_safe_url
 from splent_framework.services.service_locator import service_proxy
+from splent_framework.utils.form_helpers import form_int
 
 # Only the panel's accounts manage editions (the admin dashboard's roles).
 PANEL_ROLES = ("admin", "staff")
@@ -77,7 +78,7 @@ def edition_form_data(form):
         "registration_url": (form.get("registration_url") or "").strip(),
         "is_current": bool(form.get("is_current")),
         "published": bool(form.get("published")),
-        "order": int(form.get("order") or 0),
+        "order": form_int(form, "order"),
     }
 
 

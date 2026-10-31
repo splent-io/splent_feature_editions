@@ -1,4 +1,5 @@
 {% extends "public_base.html" %}
+{% set meta_description = (edition.summary or edition.description) | summary %}
 
 {% block title %}{{ edition.name }} — {{ site.name }}{% endblock %}
 

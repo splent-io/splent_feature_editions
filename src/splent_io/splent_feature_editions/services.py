@@ -2,9 +2,11 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
+from splent_framework.content import unique_slug
 from splent_framework.db import db
 from splent_framework.services.BaseService import BaseService
 from splent_framework.services.service_locator import service_proxy
+from splent_framework.site import local_today
 from splent_framework.utils.text import slugify as _slugify
 
 from splent_io.splent_feature_editions.models import (
@@ -130,12 +132,8 @@ class EditionsService(BaseService):
     # ── Calendar ────────────────────────────────────────────────────────
     @staticmethod
     def today() -> date:
-        try:
-            from zoneinfo import ZoneInfo
-
-            return datetime.now(ZoneInfo("Europe/Madrid")).date()
-        except Exception:
-            return date.today()
+        """The site's calendar day (TIMEZONE)."""
+        return local_today()
 
     def is_over(self, edition, today: date | None = None) -> bool:
         """Finished editions have no countdown and read in the past tense."""
@@ -432,12 +430,4 @@ class EditionsService(BaseService):
         return _slugify(value) or "edition"
 
     def unique_slug(self, name: str, exclude_id: int | None = None) -> str:
-        base = self.slugify(name)
-        slug, i = base, 2
-        while True:
-            q = Edition.query.filter_by(slug=slug)
-            if exclude_id:
-                q = q.filter(Edition.id != exclude_id)
-            if not q.first():
-                return slug
-            slug, i = f"{base}-{i}", i + 1
+        return unique_slug(Edition, name, exclude_id, fallback="edition")
