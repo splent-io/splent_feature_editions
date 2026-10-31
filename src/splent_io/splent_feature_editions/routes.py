@@ -7,11 +7,10 @@ from splent_io.splent_feature_editions import editions_bp
 from splent_io.splent_feature_editions.models import Edition
 from splent_framework.decorators.decorators import has_role, role_required
 from splent_framework.rich_text import is_safe_url
+from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.utils.form_helpers import form_int
 
-# Only the panel's accounts manage editions (the admin dashboard's roles).
-PANEL_ROLES = ("admin", "staff")
 
 editions_service = service_proxy("EditionsService")
 media_service = service_proxy("MediaService")
@@ -228,7 +227,7 @@ def admin_new():
     if request.method == "POST":
         data = edition_form_data(request.form)
         if not data["name"]:
-            flash("Name is required.", "danger")
+            flash(_("Name is required."), "danger")
             return redirect(url_for("editions.admin_new"))
         # The form locks the flag for an account that may not say which
         # edition is current, so a flag sent anyway is refused.
@@ -266,7 +265,7 @@ def admin_edit(edition_id):
     if request.method == "POST":
         data = edition_form_data(request.form)
         if not data["name"]:
-            flash("Name is required.", "danger")
+            flash(_("Name is required."), "danger")
             return redirect(url_for("editions.admin_edit", edition_id=edition_id))
         # The form locks what would say which edition is current for an
         # account that may not say it, so a save that says it anyway, from
@@ -365,7 +364,7 @@ def admin_photos_detach(edition_id, media_id):
     edition = Edition.query.get_or_404(edition_id)
     kind = _photo_kind()
     editions_service.detach_photo(edition, media_id, kind)
-    flash("Removed from this edition.", "success")
+    flash(_("Removed from this edition."), "success")
     return redirect(url_for("editions.admin_photos", edition_id=edition_id, kind=kind))
 
 
@@ -423,7 +422,7 @@ def admin_sponsors_attach(edition_id):
 def admin_sponsors_detach(edition_id, partner_id):
     edition = Edition.query.get_or_404(edition_id)
     editions_service.detach_sponsor(edition, partner_id)
-    flash("Sponsor removed from this edition.", "success")
+    flash(_("Sponsor removed from this edition."), "success")
     return redirect(url_for("editions.admin_sponsors", edition_id=edition_id))
 
 

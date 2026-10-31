@@ -32,7 +32,7 @@ from splent_framework.hooks.template_hooks import register_template_hook
 from splent_framework.services.service_locator import service_proxy
 
 from splent_io.splent_feature_editions.context import current_context
-from splent_io.splent_feature_editions.routes import PANEL_ROLES
+from splent_framework.roles import PANEL_ROLES
 
 
 def editions_admin_link():
