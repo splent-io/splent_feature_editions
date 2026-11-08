@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-08-16 19:42+0000\n"
+"POT-Creation-Date: 2026-10-31 18:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,29 +17,61 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: src/splent_io/splent_feature_editions/context.py:164
+#: src/splent_io/splent_feature_editions/context.py:199
 msgid "d MMMM yyyy"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/context.py:170
+#: src/splent_io/splent_feature_editions/context.py:205
 msgid "d MMMM"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/context.py:173
+#: src/splent_io/splent_feature_editions/context.py:208
 #, python-format
 msgid "%(start)s to %(end)s"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/context.py:181
+#: src/splent_io/splent_feature_editions/context.py:216
 msgid "Date not recorded"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/context.py:181
+#: src/splent_io/splent_feature_editions/context.py:216
 msgid "Date to be announced"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/context.py:182
+#: src/splent_io/splent_feature_editions/context.py:217
 msgid "EEEE d MMMM"
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/routes.py:157
+msgid ""
+"The image address must start with http:// or https://, or be a path on "
+"this site."
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/routes.py:164
+msgid ""
+"The registration address must start with http://, https:// or mailto:, or"
+" be a path on this site."
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/routes.py:230
+#: src/splent_io/splent_feature_editions/routes.py:268
+msgid "Name is required."
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/routes.py:248
+msgid ""
+"Nothing was saved. Published as it is, this edition would be the current "
+"one, and your account does not change which edition is current. Save it "
+"as a draft instead."
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/routes.py:367
+msgid "Removed from this edition."
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/routes.py:425
+msgid "Sponsor removed from this edition."
 msgstr ""
 
 #: src/splent_io/splent_feature_editions/templates/editions/_card.html:6
@@ -71,63 +103,62 @@ msgstr ""
 msgid "Edition"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:9
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:10
 #: src/splent_io/splent_feature_editions/templates/editions/index.html:13
 msgid "Current edition"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:9
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:10
 msgid "Past edition"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:14
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:15
 #: src/splent_io/splent_feature_editions/templates/editions/hooks/home_hero.html:27
 msgid "Register"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:28
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:50
-#: src/splent_io/splent_feature_editions/templates/events/list.html:15
-#: src/splent_io/splent_feature_editions/templates/events/list.html:18
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:29
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:53
+#: src/splent_io/splent_feature_editions/templates/editions/hooks/events_list_hero.html:3
 msgid "Programme"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:29
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:55
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:30
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:58
 msgid "Speakers"
 msgstr ""
 
 #: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:3
 #: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:10
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:30
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:75
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:31
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:78
 msgid "Posters"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:31
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:86
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:32
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:89
 msgid "Gallery"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:32
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:100
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:33
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:103
 msgid "News"
 msgstr ""
 
 #: src/splent_io/splent_feature_editions/templates/editions/admin/sponsors.html:2
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:33
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:115
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:34
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:118
 msgid "Sponsors"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:95
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:98
 #, python-format
 msgid "and %(n)d more photo"
 msgid_plural "and %(n)d more photos"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:110
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:113
 #, python-format
 msgid "All %(n)d news item"
 msgid_plural "All %(n)d news"
@@ -136,7 +167,7 @@ msgstr[1] ""
 
 #: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:6
 #: src/splent_io/splent_feature_editions/templates/editions/admin/sponsors.html:5
-#: src/splent_io/splent_feature_editions/templates/editions/detail.html:126
+#: src/splent_io/splent_feature_editions/templates/editions/detail.html:129
 #: src/splent_io/splent_feature_editions/templates/editions/hooks/home_section.html:10
 msgid "All editions"
 msgstr ""
@@ -149,14 +180,39 @@ msgstr ""
 msgid "Every edition so far, with its programme."
 msgstr ""
 
+#: src/splent_io/splent_feature_editions/templates/editions/hooks/events_list_content.html:11
 #: src/splent_io/splent_feature_editions/templates/editions/hooks/home_section.html:4
 #: src/splent_io/splent_feature_editions/templates/editions/index.html:20
-#: src/splent_io/splent_feature_editions/templates/events/list.html:33
 msgid "Past editions"
 msgstr ""
 
 #: src/splent_io/splent_feature_editions/templates/editions/index.html:29
 msgid "No editions yet."
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/form.html:52
+#: src/splent_io/splent_feature_editions/tests/functional/test_locked_controls.py:211
+msgid ""
+"No published edition is flagged as current, so the site shows the "
+"published one that starts last, and of two that start on the same day the"
+" one with the higher number. Your account does not change which one that "
+"is."
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/form.html:103
+msgid "Your account does not change which edition is current."
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/form.html:122
+msgid ""
+"Publishing or unpublishing this edition changes which edition is current,"
+" and your account does not change that."
+msgstr ""
+
+#: src/splent_io/splent_feature_editions/templates/editions/admin/list.html:81
+#: src/splent_io/splent_feature_editions/tests/functional/test_delete_confirmation.py:71
+#, python-format
+msgid "Remove %(name)s? Its events are kept."
 msgstr ""
 
 #: src/splent_io/splent_feature_editions/templates/editions/admin/photos.html:3
@@ -246,6 +302,10 @@ msgid ""
 "Partners."
 msgstr ""
 
+#: src/splent_io/splent_feature_editions/templates/editions/hooks/events_list_content.html:8
+msgid "Meanwhile, browse what happened last time."
+msgstr ""
+
 #: src/splent_io/splent_feature_editions/templates/editions/hooks/home_hero.html:18
 msgid "days"
 msgstr ""
@@ -270,85 +330,3 @@ msgstr ""
 msgid "About this edition"
 msgstr ""
 
-#: src/splent_io/splent_feature_editions/templates/events/detail.html:26
-msgid "Room"
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/templates/events/detail.html:35
-msgid "When"
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/templates/events/detail.html:36
-msgid "EEEE d MMMM, HH:mm"
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/templates/events/detail.html:44
-msgid "Speaker"
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/templates/events/detail.html:62
-msgid "More info"
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/templates/events/detail.html:65
-msgid "Back to events"
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/templates/events/list.html:11
-#: src/splent_io/splent_feature_editions/templates/events/list.html:18
-msgid "Events"
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/templates/events/list.html:19
-msgid "Talks, workshops and competitions."
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/templates/events/list.html:30
-msgid "Meanwhile, browse what happened last time."
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/templates/events/list.html:48
-msgid "No events yet."
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/templates/editions/admin/form.html:32
-msgid ""
-"No published edition is flagged as current, so the site shows the "
-"published one that starts last, and of two that start on the same day "
-"the one with the higher number. Your account does not change which one "
-"that is."
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/templates/editions/admin/form.html:83
-msgid "Your account does not change which edition is current."
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/templates/editions/admin/form.html:101
-msgid ""
-"Publishing or unpublishing this edition changes which edition is current,"
-" and your account does not change that."
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/routes.py:156
-msgid ""
-"The image address must start with http:// or https://, or be a path on "
-"this site."
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/routes.py:163
-msgid ""
-"The registration address must start with http://, https:// or mailto:, or"
-" be a path on this site."
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/routes.py:247
-msgid ""
-"Nothing was saved. Published as it is, this edition would be the current "
-"one, and your account does not change which edition is current. Save it "
-"as a draft instead."
-msgstr ""
-
-#: src/splent_io/splent_feature_editions/templates/editions/admin/list.html:81
-#, python-format
-msgid "Remove %(name)s? Its events are kept."
-msgstr ""
