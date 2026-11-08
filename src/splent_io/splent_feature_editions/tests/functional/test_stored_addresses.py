@@ -102,6 +102,13 @@ def _public(test_client, path):
     return response.get_data(as_text=True)
 
 
+def _home(test_client):
+    """The home page, or None when no feature of the app under test serves one."""
+    if test_client.get("/").status_code == 404:
+        return None
+    return _public(test_client, "/")
+
+
 def _register_hrefs(page):
     return re.findall(
         r'<a class="btn btn-primary" href="([^"]*)" target="_blank" rel="noopener">',
@@ -267,14 +274,15 @@ def test_a_stored_javascript_registration_page_renders_empty(test_client):
     _edition(test_client, registration_url=TRAP, image="javascript:alert(2)")
 
     detail = _public(test_client, "/editions/days-of-the-test")
-    home = _public(test_client, "/")
+    home = _home(test_client)
     archive = _public(test_client, "/editions")
 
     assert _register_hrefs(detail) == [""]
-    assert _register_hrefs(home) == [""]
+    if home is not None:
+        assert _register_hrefs(home) == [""]
     assert '<img class="edition-detail__image" src="" alt=""' in detail
     assert '<img class="card__img" src="" alt="">' in archive
-    for page in (detail, home, archive):
+    for page in (detail, home or "", archive):
         assert "javascript:alert" not in page
 
 
@@ -286,10 +294,11 @@ def test_a_stored_https_registration_page_renders_as_written(test_client):
     )
 
     detail = _public(test_client, "/editions/days-of-the-test")
-    home = _public(test_client, "/")
+    home = _home(test_client)
 
     assert _register_hrefs(detail) == ["https://forms.example/register"]
-    assert _register_hrefs(home) == ["https://forms.example/register"]
+    if home is not None:
+        assert _register_hrefs(home) == ["https://forms.example/register"]
     assert 'src="https://cdn.example.org/poster.jpg"' in detail
 
 

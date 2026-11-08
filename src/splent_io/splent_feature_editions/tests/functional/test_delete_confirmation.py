@@ -1,14 +1,12 @@
 """The delete button asks for confirmation with the edition's name intact.
 
 The question is translated, and the name goes into it escaped. striptags
-gives the plain text back and tojson writes it into the inline script of
-the button's form as JSON, so a quote, a double quote or a closing script
-tag in the name stays part of the text the browser shows and cannot end
-the string and run the rest as code.
+gives the plain text back and the form carries it in data-confirm, which
+the framework's confirm script reads as data, so a quote, a double quote
+or a closing script tag in the name stays part of the text the browser
+shows and never runs as code.
 """
 
-import json
-import re
 from html.parser import HTMLParser
 
 import pytest
@@ -22,8 +20,8 @@ NAME = """Ada's "first" days </script><script>alert(1)</script>"""
 
 
 class _Confirmations(HTMLParser):
-    """The onsubmit script of each form, by where the form leads, as the
-    browser reads it once the attribute is unescaped."""
+    """The data-confirm question of each form, by where the form leads, as
+    the browser reads it once the attribute is unescaped."""
 
     def __init__(self):
         super().__init__()
@@ -31,13 +29,13 @@ class _Confirmations(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == "form" and attrs.get("onsubmit"):
-            self.scripts[attrs.get("action")] = attrs["onsubmit"]
+        if tag == "form" and attrs.get("data-confirm"):
+            self.scripts[attrs.get("action")] = attrs["data-confirm"]
 
 
 def _question(test_client, locale=None):
     """What the delete button of an edition named NAME asks, in *locale*
-    when given, read back from its confirm() argument as one JSON string."""
+    when given, read back from the form's data-confirm attribute."""
     app = test_client.application
     with app.app_context():
         admin = UserRepository().create(
@@ -59,17 +57,14 @@ def _question(test_client, locale=None):
     assert response.status_code == 200
     page = _Confirmations()
     page.feed(response.get_data(as_text=True))
-    script = page.scripts[f"/admin/editions/{edition_id}/delete"]
-    match = re.fullmatch(r"return confirm\((.*)\)", script)
-    assert match, script
-    return json.loads(match.group(1))
+    return page.scripts[f"/admin/editions/{edition_id}/delete"]
 
 
 def test_a_quote_in_the_name_does_not_break_the_confirmation(test_client):
     question = _question(test_client)
     with test_client.application.test_request_context():
         expected = gettext("Remove %(name)s? Its events are kept.", name=NAME)
-    # One string literal, which holds the whole name and nothing else.
+    # The whole name and nothing else, as text.
     assert question == expected
     assert NAME in question
 
