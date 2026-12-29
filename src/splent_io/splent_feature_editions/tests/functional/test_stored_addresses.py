@@ -334,6 +334,8 @@ def test_a_speaker_photo_stored_as_javascript_renders_empty(test_client):
     team = pytest.importorskip("splent_io.splent_feature_team.models")
     edition_id = _edition(test_client)
     with test_client.application.app_context():
+        if not db.inspect(db.engine).has_table(team.TeamMember.__tablename__):
+            pytest.skip("team is installed but not part of this app")
         db.session.add(
             team.TeamMember(
                 name="Ada Lovelace",
