@@ -178,7 +178,7 @@ def test_admin_events_list_links_editions_and_badges_each_event(admin_client):
 def test_admin_event_form_offers_every_edition(admin_client):
     _seed(admin_client.application)
     html = admin_client.get("/admin/events/new").data.decode()
-    assert '<select name="edition_id" class="form-select">' in html
+    assert 'name="edition_id" class="form-select">' in html
     assert "Secret (draft)" in html
     assert html.index('name="edition_id"') < html.index('name="speaker"')
 

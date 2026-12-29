@@ -24,7 +24,10 @@
 {% set posters = editions.posters(edition) %}
 {% set photos = editions.photos(edition) %}
 {% set news = editions.news(edition) %}
-{% set sponsors = editions.sponsors(edition) %}
+{% set organisations = editions.sponsors(edition) %}
+{# Collaborators go under a heading of their own (partner.kind). #}
+{% set collaborators = organisations | selectattr('partner.kind', 'equalto', 'collaborator') | list %}
+{% set sponsors = organisations | rejectattr('partner.kind', 'equalto', 'collaborator') | list %}
 {% set sections = [] %}
 {% if programme %}{% set _discard = sections.append(('programa', _('Programme'))) %}{% endif %}
 {% if speakers %}{% set _discard = sections.append(('ponentes', _('Speakers'))) %}{% endif %}
@@ -32,6 +35,7 @@
 {% if photos %}{% set _discard = sections.append(('fotos', _('Gallery'))) %}{% endif %}
 {% if news %}{% set _discard = sections.append(('noticias', _('News'))) %}{% endif %}
 {% if sponsors %}{% set _discard = sections.append(('patrocinadores', _('Sponsors'))) %}{% endif %}
+{% if collaborators %}{% set _discard = sections.append(('colaboradores', _('Collaborators'))) %}{% endif %}
 
 <article class="container section edition-detail">
     {% if sections | length > 1 %}
@@ -114,17 +118,17 @@
     {% endif %}
     {% endif %}
 
-    {% if sponsors %}
-    <h2 class="section-title" id="patrocinadores">{{ _('Sponsors') }}</h2>
+    {% for anchor, title, group in (('patrocinadores', _('Sponsors'), sponsors), ('colaboradores', _('Collaborators'), collaborators)) if group %}
+    <h2 class="section-title" id="{{ anchor }}">{{ title }}</h2>
     <div class="edition-sponsors">
-        {% for s in sponsors %}{% set p = s.partner %}
+        {% for s in group %}{% set p = s.partner %}
         {% set tag = 'a' if p.link else 'span' %}
         <{{ tag }} class="edition-sponsor{{ '' if p.logo_url else ' edition-sponsor--wordmark' }}"{% if p.link %} href="{{ p.link | safe_url }}" target="_blank" rel="noopener"{% endif %} title="{{ p.name }}">
             {% if p.logo_url %}<img class="edition-sponsor__logo" src="{{ p.logo_url }}" alt="{{ p.name }}" loading="lazy">{% else %}<span class="edition-sponsor__name">{{ p.name }}</span>{% endif %}
         </{{ tag }}>
         {% endfor %}
     </div>
-    {% endif %}
+    {% endfor %}
 
     <p class="edition-detail__back"><a href="{{ url_for('editions.index') }}">← {{ _('All editions') }}</a></p>
 </article>

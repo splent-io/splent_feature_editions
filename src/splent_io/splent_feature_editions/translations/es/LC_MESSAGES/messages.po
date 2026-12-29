@@ -421,3 +421,142 @@ msgid "Added %(num)s sponsor."
 msgid_plural "Added %(num)s sponsors."
 msgstr[0] "Se ha añadido %(num)s patrocinador."
 msgstr[1] "Se han añadido %(num)s patrocinadores."
+
+msgid "Collaborators"
+msgstr "Colaboradores"
+
+msgid "Collaborator"
+msgstr "Colaborador"
+
+#, python-format
+msgid "Remove %(name)s"
+msgstr "Quitar %(name)s"
+
+msgid "(draft)"
+msgstr "(borrador)"
+
+msgid "Add edition"
+msgstr "Añadir edición"
+
+msgid "Adopt events"
+msgstr "Añadir sus eventos"
+
+msgid "Attach the events dated within this edition that have no edition yet"
+msgstr "Añadir los eventos con fecha dentro de esta edición que aún no tienen ninguna"
+
+msgid "Back to editions"
+msgstr "Volver a las ediciones"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Dates"
+msgstr "Fechas"
+
+msgid "Description"
+msgstr "Descripción"
+
+msgid "Drives the homepage hero and the programme page. Only one at a time."
+msgstr "Es la de la portada y la de la página del programa. Solo puede haber una."
+
+msgid "Each instalment of the event. The current one drives the homepage and the programme page; the rest form the archive."
+msgstr "Cada edición del evento. La actual sale en la portada y en la página del programa, y las demás forman el archivo."
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Edit edition"
+msgstr "Editar edición"
+
+msgid "Edit this edition's photo gallery"
+msgstr "Editar la galería de fotos de esta edición"
+
+msgid "Edit this edition's posters"
+msgstr "Editar los carteles de esta edición"
+
+msgid "Edit this edition's sponsors"
+msgstr "Editar los patrocinadores de esta edición"
+
+msgid "Ends on"
+msgstr "Termina el"
+
+msgid "Events"
+msgstr "Eventos"
+
+msgid "Image URL"
+msgstr "Dirección de la imagen"
+
+msgid "Make this the current edition"
+msgstr "Hacer que sea la edición actual"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "New edition"
+msgstr "Nueva edición"
+
+msgid "No edition"
+msgstr "Sin edición"
+
+msgid "No editions yet. Add the next one and flag it as current; events dated within it can then be attached in one click."
+msgstr "Todavía no hay ediciones. Añade la próxima y márcala como actual. Sus eventos se añaden luego con un botón."
+
+msgid "Number"
+msgstr "Número"
+
+msgid "One line under the title on the homepage and the archive."
+msgstr "Una línea bajo el título, en la portada y en el archivo."
+
+msgid "Order"
+msgstr "Orden"
+
+msgid "Ordinal, 14 for the XIV."
+msgstr "El ordinal, 14 para la XIV."
+
+msgid "Poster or cover. Upload it in Media and paste its address."
+msgstr "Cartel o portada. Súbela en Medios y pega aquí su dirección."
+
+msgid "Public address, /editions/<slug>."
+msgstr "La dirección pública, /editions/<slug>."
+
+msgid "Published"
+msgstr "Publicado"
+
+msgid "Registration URL"
+msgstr "Dirección de la inscripción"
+
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+msgid "Set current"
+msgstr "Hacer actual"
+
+msgid "Shown on the edition page above the programme. HTML allowed."
+msgstr "Sale en la página de la edición, sobre el programa. Admite HTML."
+
+msgid "Slug"
+msgstr "Slug"
+
+msgid "Starts on"
+msgstr "Empieza el"
+
+msgid "Summary"
+msgstr "Resumen"
+
+msgid "The instalment this activity belongs to. Manage editions in their own screen."
+msgstr "La edición a la que pertenece la actividad. Las ediciones tienen su propia pantalla."
+
+msgid "Venue"
+msgstr "Lugar"
+
+msgid "Where visitors sign up. Empty hides the Register button."
+msgstr "Donde se inscriben los asistentes. Si está vacía, no sale el botón de inscripción."
+
+msgid "auto from the name"
+msgstr "se saca del nombre"
+
+msgid "current"
+msgstr "actual"
+
+msgid "draft"
+msgstr "borrador"

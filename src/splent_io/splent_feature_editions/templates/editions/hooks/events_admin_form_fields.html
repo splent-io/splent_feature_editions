@@ -11,15 +11,15 @@
 {%- set picked = (event.edition_id | string) if event and event.edition_id else '' %}
 {%- endif %}
 <div class="col-md-12">
-    <label class="form-label">Edition</label>
-    <select name="edition_id" class="form-select">
+    <label class="form-label" for="edition_id">{{ _('Edition') }}</label>
+    <select id="edition_id" name="edition_id" class="form-select">
         {% for ed in editions.event_choices(event) %}
         {% if ed is none %}
-        <option value="" {{ 'selected' if picked == '' else '' }}>No edition</option>
+        <option value="" {{ 'selected' if picked == '' else '' }}>{{ _('No edition') }}</option>
         {% else %}
-        <option value="{{ ed.id }}" {{ 'selected' if picked == ed.id | string else '' }}>{{ ed.name }}{% if not ed.published %} (draft){% endif %}</option>
+        <option value="{{ ed.id }}" {{ 'selected' if picked == ed.id | string else '' }}>{{ ed.name }}{% if not ed.published %} {{ _('(draft)') }}{% endif %}</option>
         {% endif %}
         {% endfor %}
     </select>
-    <div class="form-text">The instalment this activity belongs to. Manage editions in their own screen.</div>
+    <div class="form-text">{{ _('The instalment this activity belongs to. Manage editions in their own screen.') }}</div>
 </div>

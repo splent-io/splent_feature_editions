@@ -1,7 +1,7 @@
 {#- events.admin.list.actions: the way from the events screen to the
     editions screens. may_add_edition says whether the account may open the
     screen that adds one, so the button never answers 403. -#}
-<a href="{{ url_for('editions.admin_index') }}" class="btn btn-outline-secondary">Editions</a>
+<a href="{{ url_for('editions.admin_index') }}" class="btn btn-outline-secondary">{{ _('Editions') }}</a>
 {% if may_add_edition %}
-<a href="{{ url_for('editions.admin_new') }}" class="btn btn-outline-secondary">+ New edition</a>
+<a href="{{ url_for('editions.admin_new') }}" class="btn btn-outline-secondary">+ {{ _('New edition') }}</a>
 {% endif %}

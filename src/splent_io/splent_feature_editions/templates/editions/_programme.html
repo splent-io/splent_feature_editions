@@ -1,11 +1,12 @@
 {# The programme of one edition, day by day. Included with:
      programme : [{"date": date | None, "events": [...]}] (see service)
+     heading   : the level of each day's heading, 3 unless given
    Renders a friendly line when the list is empty. #}
 {% if programme %}
 <div class="programme">
     {% for day in programme %}
     <section class="programme__day">
-        <h3 class="programme__day-title">{{ editions.day_label(day.date, over=(active is defined and active and editions.is_over(active))) }}</h3>
+        <h{{ heading | default(3) }} class="programme__day-title">{{ editions.day_label(day.date, over=(active is defined and active and editions.is_over(active))) }}</h{{ heading | default(3) }}>
         <ol class="programme__slots">
             {% for e in day.events %}
             <li class="programme__slot">

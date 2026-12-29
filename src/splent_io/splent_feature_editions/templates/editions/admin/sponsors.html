@@ -21,10 +21,11 @@
                     <span class="d-inline-flex align-items-center gap-2 text-truncate">
                         {% if p.logo_url %}<img src="{{ p.logo_url }}" alt="" style="height:28px;max-width:60px;object-fit:contain">{% endif %}
                         <span class="text-truncate">{{ p.name }}</span>
+                        {% if p.kind == 'collaborator' %}<span class="badge bg-secondary">{{ _('Collaborator') }}</span>{% endif %}
                     </span>
                     <form method="POST" action="{{ url_for('editions.admin_sponsors_detach', edition_id=edition.id, partner_id=p.id) }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button class="btn btn-sm btn-outline-danger py-0 px-1" type="submit" title="{{ _('Remove') }}">&times;</button>
+                        <button class="btn btn-sm btn-outline-danger py-0 px-1" type="submit" title="{{ _('Remove') }}" aria-label="{{ _('Remove %(name)s', name=p.name) }}">&times;</button>
                     </form>
                 </div>
             </div>

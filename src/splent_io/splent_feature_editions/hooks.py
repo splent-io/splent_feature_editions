@@ -25,6 +25,7 @@ instead of copies of its templates:
 """
 
 from flask import render_template, request, url_for
+from flask_babel import gettext as _
 from markupsafe import Markup, escape
 
 from splent_framework.decorators.decorators import has_role
@@ -52,7 +53,7 @@ def editions_admin_link():
         f'<li class="sidebar-item {active}">'
         f'<a class="sidebar-link" href="{url_for("editions.admin_index")}">'
         '<i class="align-middle" data-feather="layers"></i> '
-        '<span class="align-middle">Editions</span>'
+        f'<span class="align-middle">{_("Editions")}</span>'
         "</a>"
         "</li>"
     )
