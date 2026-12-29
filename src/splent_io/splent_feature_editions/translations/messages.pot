@@ -330,3 +330,43 @@ msgstr ""
 msgid "About this edition"
 msgstr ""
 
+#, python-format
+msgid "%(name)s is now the current edition."
+msgstr ""
+
+#, python-format
+msgid "No unassigned events dated within %(name)s."
+msgstr ""
+
+msgid "Nothing selected."
+msgstr ""
+
+#, python-format
+msgid "Removed %(name)s. Its events are kept without an edition."
+msgstr ""
+
+#, python-format
+msgid "Added %(name)s."
+msgstr ""
+
+#, python-format
+msgid "Updated %(name)s."
+msgstr ""
+
+#, python-format
+msgid "Attached %(num)s event dated within %(name)s."
+msgid_plural "Attached %(num)s events dated within %(name)s."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Added %(num)s item."
+msgid_plural "Added %(num)s items."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Added %(num)s sponsor."
+msgid_plural "Added %(num)s sponsors."
+msgstr[0] ""
+msgstr[1] ""

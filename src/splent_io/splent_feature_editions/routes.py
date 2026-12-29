@@ -2,6 +2,7 @@ from datetime import date
 
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_babel import gettext as _
+from flask_babel import ngettext
 
 from splent_io.splent_feature_editions import editions_bp
 from splent_io.splent_feature_editions.models import Edition
@@ -227,8 +228,7 @@ def admin_new():
     if request.method == "POST":
         data = edition_form_data(request.form)
         if not data["name"]:
-            flash(_("Name is required."), "danger")
-            return redirect(url_for("editions.admin_new"))
+            return _refused(None, [_("Name is required.")])
         # The form locks the flag for an account that may not say which
         # edition is current, so a flag sent anyway is refused.
         may_flag = _may_flag_current()
@@ -243,17 +243,18 @@ def admin_new():
         # save goes back to the form with the reason, as a save of the edit
         # form that would move the current edition does.
         if not may_flag and editions_service.current_moves_if_added(data):
-            flash(
-                _(
-                    "Nothing was saved. Published as it is, this edition would "
-                    "be the current one, and your account does not change "
-                    "which edition is current. Save it as a draft instead."
-                ),
-                "danger",
+            return _refused(
+                None,
+                [
+                    _(
+                        "Nothing was saved. Published as it is, this edition would "
+                        "be the current one, and your account does not change "
+                        "which edition is current. Save it as a draft instead."
+                    )
+                ],
             )
-            return redirect(url_for("editions.admin_new"))
         edition = editions_service.save(None, data)
-        flash(f"Added {edition.name}.", "success")
+        flash(_("Added %(name)s.", name=edition.name), "success")
         return redirect(url_for("editions.admin_index"))
     return _form(None)
 
@@ -265,8 +266,7 @@ def admin_edit(edition_id):
     if request.method == "POST":
         data = edition_form_data(request.form)
         if not data["name"]:
-            flash(_("Name is required."), "danger")
-            return redirect(url_for("editions.admin_edit", edition_id=edition_id))
+            return _refused(edition, [_("Name is required.")])
         # The form locks what would say which edition is current for an
         # account that may not say it, so a save that says it anyway, from
         # a crafted or a stale form, is refused whatever policy decides.
@@ -282,7 +282,7 @@ def admin_edit(edition_id):
                 data["slug"], exclude_id=edition.id
             )
         editions_service.save(edition, data)
-        flash(f"Updated {edition.name}.", "success")
+        flash(_("Updated %(name)s.", name=edition.name), "success")
         return redirect(url_for("editions.admin_index"))
     return _form(edition)
 
@@ -292,7 +292,7 @@ def admin_edit(edition_id):
 def admin_set_current(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     editions_service.set_current(edition)
-    flash(f"{edition.name} is now the current edition.", "success")
+    flash(_("%(name)s is now the current edition.", name=edition.name), "success")
     return redirect(url_for("editions.admin_index"))
 
 
@@ -302,9 +302,19 @@ def admin_adopt(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     moved = editions_service.adopt_events(edition)
     if moved:
-        flash(f"Attached {moved} event(s) dated within {edition.name}.", "success")
+        flash(
+            ngettext(
+                "Attached %(num)s event dated within %(name)s.",
+                "Attached %(num)s events dated within %(name)s.",
+                moved,
+                name=edition.name,
+            ),
+            "success",
+        )
     else:
-        flash(f"No unassigned events dated within {edition.name}.", "info")
+        flash(
+            _("No unassigned events dated within %(name)s.", name=edition.name), "info"
+        )
     return redirect(url_for("editions.admin_index"))
 
 
@@ -350,7 +360,9 @@ def admin_photos_attach(edition_id):
     ids = request.form.getlist("media_ids")
     added = editions_service.attach_photos(edition, ids, kind) if ids else 0
     flash(
-        f"Added {added} item(s)." if added else "Nothing selected.",
+        ngettext("Added %(num)s item.", "Added %(num)s items.", added)
+        if added
+        else _("Nothing selected."),
         "success" if added else "info",
     )
     return redirect(url_for("editions.admin_photos", edition_id=edition_id, kind=kind))
@@ -408,7 +420,9 @@ def admin_sponsors_attach(edition_id):
     ids = request.form.getlist("partner_ids")
     added = editions_service.attach_sponsors(edition, ids) if ids else 0
     flash(
-        f"Added {added} sponsor(s)." if added else "Nothing selected.",
+        ngettext("Added %(num)s sponsor.", "Added %(num)s sponsors.", added)
+        if added
+        else _("Nothing selected."),
         "success" if added else "info",
     )
     return redirect(url_for("editions.admin_sponsors", edition_id=edition_id))
@@ -432,5 +446,8 @@ def admin_delete(edition_id):
     edition = Edition.query.get_or_404(edition_id)
     name = edition.name
     editions_service.remove(edition)
-    flash(f"Removed {name}. Its events are kept without an edition.", "success")
+    flash(
+        _("Removed %(name)s. Its events are kept without an edition.", name=name),
+        "success",
+    )
     return redirect(url_for("editions.admin_index"))

@@ -252,3 +252,44 @@ msgid ""
 "Publishing or unpublishing this edition changes which edition is current,"
 " and your account does not change that."
 msgstr ""
+
+#, python-format
+msgid "%(name)s is now the current edition."
+msgstr "%(name)s is now the current edition."
+
+#, python-format
+msgid "No unassigned events dated within %(name)s."
+msgstr "No unassigned events dated within %(name)s."
+
+msgid "Nothing selected."
+msgstr "Nothing selected."
+
+#, python-format
+msgid "Removed %(name)s. Its events are kept without an edition."
+msgstr "Removed %(name)s. Its events are kept without an edition."
+
+#, python-format
+msgid "Added %(name)s."
+msgstr "Added %(name)s."
+
+#, python-format
+msgid "Updated %(name)s."
+msgstr "Updated %(name)s."
+
+#, python-format
+msgid "Attached %(num)s event dated within %(name)s."
+msgid_plural "Attached %(num)s events dated within %(name)s."
+msgstr[0] "Attached %(num)s event dated within %(name)s."
+msgstr[1] "Attached %(num)s events dated within %(name)s."
+
+#, python-format
+msgid "Added %(num)s item."
+msgid_plural "Added %(num)s items."
+msgstr[0] "Added %(num)s item."
+msgstr[1] "Added %(num)s items."
+
+#, python-format
+msgid "Added %(num)s sponsor."
+msgid_plural "Added %(num)s sponsors."
+msgstr[0] "Added %(num)s sponsor."
+msgstr[1] "Added %(num)s sponsors."

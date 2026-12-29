@@ -20,6 +20,7 @@ import pytest
 from flask import get_flashed_messages
 from flask_babel import gettext
 from flask_login import login_user
+from markupsafe import escape
 
 from splent_framework.db import db
 from splent_framework.decorators.decorators import register_access_policy
@@ -142,12 +143,12 @@ def test_an_account_that_may_not_set_the_current_edition(
 
     response, flashed, reason = _post(app, ids["staff"], form)
 
-    assert response.status_code == 302
     if refused:
-        assert response.headers["Location"].endswith("/admin/editions/new")
-        assert reason in flashed
+        assert response.status_code == 400
+        assert str(escape(reason[1])) in response.get_data(as_text=True)
         assert _added(app) is None
     else:
+        assert response.status_code == 302
         assert response.headers["Location"].endswith("/admin/editions")
         assert reason not in flashed
         assert _added(app) is not None

@@ -6,6 +6,7 @@ it lands on, since the panel's layout draws no flashed message of its own.
 """
 
 import pytest
+from flask_babel import gettext
 from markupsafe import escape
 
 from splent_framework.db import db
@@ -43,11 +44,7 @@ def test_a_save_without_a_name_says_why_on_the_form(test_client, screen):
     _admin(test_client)
     url = "/admin/editions/new" if screen == "new" else _edit_url(test_client)
     response = test_client.post(url, data={"name": ""})
-    assert response.status_code == 302
-    assert response.headers["Location"].endswith(url)
-    with test_client.session_transaction() as session:
-        flashed = [message for _, message in session.get("_flashes", [])]
-    assert flashed
-    page = test_client.get(url).get_data(as_text=True)
-    for message in flashed:
-        assert str(escape(message)) in page
+    assert response.status_code == 400
+    with test_client.application.test_request_context():
+        reason = str(escape(gettext("Name is required.")))
+    assert reason in response.get_data(as_text=True)

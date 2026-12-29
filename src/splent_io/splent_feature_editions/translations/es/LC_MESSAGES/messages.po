@@ -381,3 +381,43 @@ msgstr "Sobre esta edición"
 #~ msgid "No events yet."
 #~ msgstr "Todavía no hay eventos."
 
+#, python-format
+msgid "%(name)s is now the current edition."
+msgstr "%(name)s es ahora la edición actual."
+
+#, python-format
+msgid "No unassigned events dated within %(name)s."
+msgstr "No hay eventos sin edición en las fechas de %(name)s."
+
+msgid "Nothing selected."
+msgstr "No has seleccionado nada."
+
+#, python-format
+msgid "Removed %(name)s. Its events are kept without an edition."
+msgstr "Se ha eliminado %(name)s. Sus eventos se conservan sin edición."
+
+#, python-format
+msgid "Added %(name)s."
+msgstr "Se ha añadido %(name)s."
+
+#, python-format
+msgid "Updated %(name)s."
+msgstr "Se ha actualizado %(name)s."
+
+#, python-format
+msgid "Attached %(num)s event dated within %(name)s."
+msgid_plural "Attached %(num)s events dated within %(name)s."
+msgstr[0] "Se ha asignado %(num)s evento con fecha dentro de %(name)s."
+msgstr[1] "Se han asignado %(num)s eventos con fecha dentro de %(name)s."
+
+#, python-format
+msgid "Added %(num)s item."
+msgid_plural "Added %(num)s items."
+msgstr[0] "Se ha añadido %(num)s elemento."
+msgstr[1] "Se han añadido %(num)s elementos."
+
+#, python-format
+msgid "Added %(num)s sponsor."
+msgid_plural "Added %(num)s sponsors."
+msgstr[0] "Se ha añadido %(num)s patrocinador."
+msgstr[1] "Se han añadido %(num)s patrocinadores."
