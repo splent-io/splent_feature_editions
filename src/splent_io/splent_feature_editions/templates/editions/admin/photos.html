@@ -11,9 +11,7 @@
     </div>
     <p class="text-muted mb-0 small">{{ _('Posters are pulled from the whole image library.') if is_poster else _('Photos come from the public gallery; upload new ones in Media first.') }}</p>
 </div>
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% for category, message in messages %}<div class="alert alert-{{ 'danger' if category == 'danger' else ('info' if category=='info' else 'success') }} py-2">{{ message }}</div>{% endfor %}
-{% endwith %}
+{{ flashes() }}
 
 <div class="card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
