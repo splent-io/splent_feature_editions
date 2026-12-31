@@ -5,7 +5,6 @@ from flask_babel import gettext as _
 from flask_babel import ngettext
 
 from splent_io.splent_feature_editions import editions_bp
-from splent_io.splent_feature_editions.models import Edition
 from splent_framework.decorators.decorators import has_role, role_required
 from splent_framework.rich_text import is_safe_url
 from splent_framework.roles import PANEL_ROLES
@@ -103,44 +102,6 @@ def _may_flag_current(edition=None):
     return _may("editions.admin_set_current", edition)
 
 
-def _published_decides_current(edition):
-    """Whether publishing or unpublishing *edition* changes which edition
-    is current. The flagged edition is the current one whenever it is
-    published, so for it the answer is always yes. For any other, the
-    service works out what current() would return after the change."""
-    if edition.is_current:
-        return True
-    before = editions_service.current()
-    before_id = before.id if before is not None else None
-    after = editions_service.current_if_saved(
-        edition, {"published": not edition.published}
-    )
-    return (after.id if after is not None else None) != before_id
-
-
-def _id(edition):
-    return edition.id if edition is not None else None
-
-
-def _moves_the_current_edition(edition, data):
-    """Whether saving *data*, the edit form's values, into *edition* says
-    which edition is current: a flag other than the edition's own, or any
-    other change after which current() returns another edition, which the
-    service works out without saving anything."""
-    if data["is_current"] != bool(edition.is_current):
-        return True
-    before = _id(editions_service.current())
-    return _id(editions_service.current_if_saved(edition, data)) != before
-
-
-def _dates_decide_current():
-    """Whether the start dates decide which edition is current, as they do
-    while no published edition is flagged and current() falls back to the
-    latest published one."""
-    current = editions_service.current()
-    return current is None or not current.is_current
-
-
 def _address_errors(data):
     """Why the addresses among *data*, the form's values, cannot be stored.
 
@@ -188,8 +149,9 @@ def _form(edition, typed=None):
         "editions/admin/form.html",
         edition=edition,
         may_flag_current=may_flag,
-        lock_published=not may_flag and _published_decides_current(edition),
-        dates_decide_current=not may_flag and _dates_decide_current(),
+        lock_published=not may_flag
+        and editions_service.published_decides_current(edition),
+        dates_decide_current=not may_flag and editions_service.dates_decide_current(),
         typed=typed,
     )
 
@@ -262,7 +224,7 @@ def admin_new():
 @editions_bp.route("/admin/editions/<int:edition_id>/edit", methods=["GET", "POST"])
 @role_required(*PANEL_ROLES)
 def admin_edit(edition_id):
-    edition = Edition.query.get_or_404(edition_id)
+    edition = editions_service.get_or_404(edition_id)
     if request.method == "POST":
         data = edition_form_data(request.form)
         if not data["name"]:
@@ -270,7 +232,9 @@ def admin_edit(edition_id):
         # The form locks what would say which edition is current for an
         # account that may not say it, so a save that says it anyway, from
         # a crafted or a stale form, is refused whatever policy decides.
-        if not _may_flag_current(edition) and _moves_the_current_edition(edition, data):
+        if not _may_flag_current(edition) and editions_service.current_moves_if_saved(
+            edition, data
+        ):
             abort(403)
         # Checked before anything changes, so a refused address leaves the
         # whole edition as it was.
@@ -290,7 +254,7 @@ def admin_edit(edition_id):
 @editions_bp.route("/admin/editions/<int:edition_id>/current", methods=["POST"])
 @role_required(*PANEL_ROLES)
 def admin_set_current(edition_id):
-    edition = Edition.query.get_or_404(edition_id)
+    edition = editions_service.get_or_404(edition_id)
     editions_service.set_current(edition)
     flash(_("%(name)s is now the current edition.", name=edition.name), "success")
     return redirect(url_for("editions.admin_index"))
@@ -299,7 +263,7 @@ def admin_set_current(edition_id):
 @editions_bp.route("/admin/editions/<int:edition_id>/adopt", methods=["POST"])
 @role_required(*PANEL_ROLES)
 def admin_adopt(edition_id):
-    edition = Edition.query.get_or_404(edition_id)
+    edition = editions_service.get_or_404(edition_id)
     moved = editions_service.adopt_events(edition)
     if moved:
         flash(
@@ -329,7 +293,7 @@ def _photo_kind():
 @editions_bp.route("/admin/editions/<int:edition_id>/photos", methods=["GET"])
 @role_required(*PANEL_ROLES)
 def admin_photos(edition_id):
-    edition = Edition.query.get_or_404(edition_id)
+    edition = editions_service.get_or_404(edition_id)
     kind = _photo_kind()
     photos = editions_service.photos(edition, kind)
     chosen = {p.media_id for p in photos}
@@ -355,7 +319,7 @@ def admin_photos(edition_id):
 @editions_bp.route("/admin/editions/<int:edition_id>/photos/attach", methods=["POST"])
 @role_required(*PANEL_ROLES)
 def admin_photos_attach(edition_id):
-    edition = Edition.query.get_or_404(edition_id)
+    edition = editions_service.get_or_404(edition_id)
     kind = _photo_kind()
     ids = request.form.getlist("media_ids")
     added = editions_service.attach_photos(edition, ids, kind) if ids else 0
@@ -373,7 +337,7 @@ def admin_photos_attach(edition_id):
 )
 @role_required(*PANEL_ROLES)
 def admin_photos_detach(edition_id, media_id):
-    edition = Edition.query.get_or_404(edition_id)
+    edition = editions_service.get_or_404(edition_id)
     kind = _photo_kind()
     editions_service.detach_photo(edition, media_id, kind)
     flash(_("Removed from this edition."), "success")
@@ -383,7 +347,7 @@ def admin_photos_detach(edition_id, media_id):
 @editions_bp.route("/admin/editions/<int:edition_id>/photos/reorder", methods=["POST"])
 @role_required(*PANEL_ROLES)
 def admin_photos_reorder(edition_id):
-    edition = Edition.query.get_or_404(edition_id)
+    edition = editions_service.get_or_404(edition_id)
     order = request.form.get("order", "")
     ids = [x for x in order.split(",") if x.strip().isdigit()]
     if ids:
@@ -397,7 +361,7 @@ def admin_photos_reorder(edition_id):
 @editions_bp.route("/admin/editions/<int:edition_id>/sponsors", methods=["GET"])
 @role_required(*PANEL_ROLES)
 def admin_sponsors(edition_id):
-    edition = Edition.query.get_or_404(edition_id)
+    edition = editions_service.get_or_404(edition_id)
     sponsors = editions_service.sponsors(edition)
     chosen = {s.partner_id for s in sponsors}
     try:
@@ -416,7 +380,7 @@ def admin_sponsors(edition_id):
 @editions_bp.route("/admin/editions/<int:edition_id>/sponsors/attach", methods=["POST"])
 @role_required(*PANEL_ROLES)
 def admin_sponsors_attach(edition_id):
-    edition = Edition.query.get_or_404(edition_id)
+    edition = editions_service.get_or_404(edition_id)
     ids = request.form.getlist("partner_ids")
     added = editions_service.attach_sponsors(edition, ids) if ids else 0
     flash(
@@ -434,7 +398,7 @@ def admin_sponsors_attach(edition_id):
 )
 @role_required(*PANEL_ROLES)
 def admin_sponsors_detach(edition_id, partner_id):
-    edition = Edition.query.get_or_404(edition_id)
+    edition = editions_service.get_or_404(edition_id)
     editions_service.detach_sponsor(edition, partner_id)
     flash(_("Sponsor removed from this edition."), "success")
     return redirect(url_for("editions.admin_sponsors", edition_id=edition_id))
@@ -443,7 +407,7 @@ def admin_sponsors_detach(edition_id, partner_id):
 @editions_bp.route("/admin/editions/<int:edition_id>/delete", methods=["POST"])
 @role_required(*PANEL_ROLES)
 def admin_delete(edition_id):
-    edition = Edition.query.get_or_404(edition_id)
+    edition = editions_service.get_or_404(edition_id)
     name = edition.name
     editions_service.remove(edition)
     flash(

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import date, datetime
 
 from splent_framework.content import unique_slug
@@ -14,14 +15,22 @@ from splent_io.splent_feature_editions.models import (
     EditionPhoto,
     EditionSponsor,
 )
-from splent_io.splent_feature_editions.repositories import EditionsRepository
-from splent_io.splent_feature_events.models import Event
+from splent_io.splent_feature_editions.repositories import (
+    EditionEventsRepository,
+    EditionsRepository,
+)
+
+_events = EditionEventsRepository()
 
 
 def _choice_key(choice):
     """An edition of the events form's selector by its id, and "No edition"
     (None) as None, so a listener may answer with editions or with ids."""
     return getattr(choice, "id", choice)
+
+
+def _id(edition):
+    return edition.id if edition is not None else None
 
 
 class EditionsService(BaseService):
@@ -89,6 +98,30 @@ class EditionsService(BaseService):
             savepoint.rollback()
             db.session.expire_all()
 
+    def current_moves_if_saved(self, edition: Edition, data: dict) -> bool:
+        """Whether saving *data* into *edition* says which edition is current:
+        a flag other than the edition's own, or any other change after which
+        current() returns another edition, with nothing saved."""
+        if data.get("is_current", bool(edition.is_current)) != bool(edition.is_current):
+            return True
+        before = _id(self.current())
+        return _id(self.current_if_saved(edition, data)) != before
+
+    def published_decides_current(self, edition: Edition) -> bool:
+        """Whether publishing or unpublishing *edition* changes which edition
+        is current. The flagged edition is the current one whenever it is
+        published, so for it the answer is always yes."""
+        return bool(edition.is_current) or self.current_moves_if_saved(
+            edition, {"published": not edition.published}
+        )
+
+    def dates_decide_current(self) -> bool:
+        """Whether the start dates decide which edition is current, as they do
+        while no published edition is flagged and current() falls back to the
+        latest published one."""
+        current = self.current()
+        return current is None or not current.is_current
+
     def current_moves_if_added(self, data: dict) -> bool:
         """Whether current() would return another edition were a new edition
         saved with *data*, the new edition form's values, with nothing
@@ -105,8 +138,7 @@ class EditionsService(BaseService):
         """
         if not data.get("is_current") and not data.get("published", True):
             return False
-        before = self.current()
-        before_id = before.id if before is not None else None
+        before = _id(self.current())
         edition = Edition(
             name=data.get("name") or "",
             slug=self.unique_slug(data.get("slug") or data.get("name") or ""),
@@ -118,8 +150,7 @@ class EditionsService(BaseService):
             db.session.flush()
             if edition.is_current:
                 self.repository.clear_current(except_id=edition.id)
-            after = self.current()
-            return (after.id if after is not None else None) != before_id
+            return _id(self.current()) != before
         finally:
             savepoint.rollback()
             db.session.expire_all()
@@ -147,12 +178,7 @@ class EditionsService(BaseService):
         open, not at midnight."""
         if edition is None or self.is_over(edition):
             return ""
-        first = (
-            self._events_query(edition)
-            .filter(Event.starts_at.isnot(None))
-            .order_by(Event.starts_at.asc())
-            .first()
-        )
+        first = _events.first_timed(edition.id)
         if first is not None:
             return first.starts_at.strftime("%Y-%m-%dT%H:%M:%S")
         if edition.starts_on:
@@ -160,22 +186,11 @@ class EditionsService(BaseService):
         return ""
 
     # ── Programme ───────────────────────────────────────────────────────
-    @staticmethod
-    def _events_query(edition, published_only: bool = True):
-        query = Event.query.filter(Event.edition_id == edition.id)
-        if published_only:
-            query = query.filter(Event.published.is_(True))
-        return query
-
     def events(self, edition, published_only: bool = True):
-        return (
-            self._events_query(edition, published_only)
-            .order_by(Event.starts_at.asc(), Event.order.asc(), Event.title.asc())
-            .all()
-        )
+        return _events.programme(edition.id, published_only)
 
     def event_count(self, edition) -> int:
-        return self._events_query(edition).count()
+        return _events.count_published(edition.id)
 
     def programme(self, edition):
         """The edition's published events grouped by day, in order.
@@ -200,33 +215,19 @@ class EditionsService(BaseService):
     # ── Photos & posters (per-edition media) ────────────────────────────
     def photos(self, edition, kind: str = "photo"):
         """The edition's media of ``kind`` ("photo" or "poster"), in order."""
-        return (
-            EditionPhoto.query.filter_by(edition_id=edition.id, kind=kind)
-            .order_by(EditionPhoto.order.asc(), EditionPhoto.id.asc())
-            .all()
-        )
+        return self.repository.photos(edition.id, kind)
 
     def posters(self, edition):
         return self.photos(edition, kind="poster")
 
     def photo_media_ids(self, edition, kind: str = "photo") -> set:
-        return {
-            p.media_id
-            for p in EditionPhoto.query.filter_by(
-                edition_id=edition.id, kind=kind
-            ).all()
-        }
+        return {photo.media_id for photo in self.photos(edition, kind)}
 
     def attach_photos(self, edition, media_ids, kind: str = "photo") -> int:
         """Add media items to the edition's gallery/posters, skipping any
         already there. Returns how many were added (appended at the end)."""
         existing = self.photo_media_ids(edition, kind)
-        start = (
-            db.session.query(db.func.coalesce(db.func.max(EditionPhoto.order), 0))
-            .filter(EditionPhoto.edition_id == edition.id, EditionPhoto.kind == kind)
-            .scalar()
-            or 0
-        )
+        start = self.repository.last_photo_order(edition.id, kind)
         added = 0
         for mid in media_ids:
             mid = int(mid)
@@ -244,9 +245,7 @@ class EditionsService(BaseService):
         return added
 
     def detach_photo(self, edition, media_id, kind: str = "photo") -> None:
-        EditionPhoto.query.filter_by(
-            edition_id=edition.id, media_id=int(media_id), kind=kind
-        ).delete()
+        self.repository.delete_photo(edition.id, int(media_id), kind)
         db.session.commit()
 
     def reorder_photos(self, edition, media_ids_in_order, kind: str = "photo") -> None:
@@ -261,26 +260,14 @@ class EditionsService(BaseService):
     def sponsors(self, edition):
         """The edition's sponsors/collaborators, in display order (each has a
         ``.partner`` with name/logo)."""
-        return (
-            EditionSponsor.query.filter_by(edition_id=edition.id)
-            .order_by(EditionSponsor.order.asc(), EditionSponsor.id.asc())
-            .all()
-        )
+        return self.repository.sponsors(edition.id)
 
     def sponsor_partner_ids(self, edition) -> set:
-        return {
-            s.partner_id
-            for s in EditionSponsor.query.filter_by(edition_id=edition.id).all()
-        }
+        return {sponsor.partner_id for sponsor in self.sponsors(edition)}
 
     def attach_sponsors(self, edition, partner_ids) -> int:
         existing = self.sponsor_partner_ids(edition)
-        start = (
-            db.session.query(db.func.coalesce(db.func.max(EditionSponsor.order), 0))
-            .filter(EditionSponsor.edition_id == edition.id)
-            .scalar()
-            or 0
-        )
+        start = self.repository.last_sponsor_order(edition.id)
         added = 0
         for pid in partner_ids:
             pid = int(pid)
@@ -298,9 +285,7 @@ class EditionsService(BaseService):
         return added
 
     def detach_sponsor(self, edition, partner_id) -> None:
-        EditionSponsor.query.filter_by(
-            edition_id=edition.id, partner_id=int(partner_id)
-        ).delete()
+        self.repository.delete_sponsor(edition.id, int(partner_id))
         db.session.commit()
 
     # ── Speakers (derived from the programme) ────────────────────────────
@@ -308,8 +293,6 @@ class EditionsService(BaseService):
     def _split_speakers(text):
         """A talk's speaker field may name several people; split it into
         individual names, dropping a trailing affiliation in parentheses."""
-        import re
-
         text = re.sub(r"\s*\([^)]*\)\s*$", "", (text or "").strip())
         parts = re.split(r"\s*(?:,| y | & |;| e )\s*", text)
         return [p.strip() for p in parts if p.strip()]
@@ -320,19 +303,12 @@ class EditionsService(BaseService):
         feature is installed and a published member carries that name. Each
         entry is ``{"name", "member"}`` (member may be None); a person is
         listed once even if they gave several talks."""
-        from splent_io.splent_feature_events.models import Event
-
         try:
             team = service_proxy("TeamService")
         except Exception:
             team = None
         seen = {}
-        events = (
-            Event.query.filter_by(edition_id=edition.id, published=True)
-            .order_by(Event.starts_at.asc(), Event.order.asc())
-            .all()
-        )
-        for ev in events:
+        for ev in _events.published_by_start(edition.id):
             for name in self._split_speakers(getattr(ev, "speaker", "")):
                 key = name.lower()
                 if key in seen:
@@ -378,12 +354,7 @@ class EditionsService(BaseService):
             return 0
         start = datetime.combine(edition.starts_on, datetime.min.time())
         end = datetime.combine(edition.ends_on, datetime.max.time())
-        moved = (
-            Event.query.filter(Event.edition_id.is_(None))
-            .filter(Event.starts_at.isnot(None))
-            .filter(Event.starts_at >= start, Event.starts_at <= end)
-            .update({"edition_id": edition.id}, synchronize_session=False)
-        )
+        moved = _events.adopt_between(edition.id, start, end)
         db.session.commit()
         return moved or 0
 
@@ -419,9 +390,7 @@ class EditionsService(BaseService):
     def remove(self, edition: Edition) -> None:
         # Events keep existing; the FK is ON DELETE SET NULL, but the ORM
         # session may hold them, so detach explicitly and predictably.
-        Event.query.filter(Event.edition_id == edition.id).update(
-            {"edition_id": None}, synchronize_session=False
-        )
+        _events.release(edition.id)
         db.session.delete(edition)
         db.session.commit()
 
